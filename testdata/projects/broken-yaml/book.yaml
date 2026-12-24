@@ -1,0 +1,5 @@
+# Deliberately broken: shows how the project list reports a YAML error.
+pliego: "1.0"
+title: Broken YAML example
+page: {width: 201, height: 147
+spreads: []

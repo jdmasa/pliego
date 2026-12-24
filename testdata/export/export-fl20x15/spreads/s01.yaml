@@ -1,0 +1,4 @@
+type: pages
+elements:
+  - {type: photo, id: e176, x: 15.4, y: 15.3, w: 152.8, h: 114.6, src: images/grid-420x315.jpg}
+  - {type: text, id: e428, x: 227.1, y: 54.7, w: 154.8, h: 34.3, text: "A caption", font: Go Mono, size: 14}

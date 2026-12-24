@@ -1,0 +1,11 @@
+# A hand-written book.
+pliego: "1.0"
+title: Handmade
+
+page:
+  width: 200      # mm
+  height: 150
+
+spreads:
+  - s01
+  - s02

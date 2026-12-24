@@ -1,0 +1,14 @@
+type: endpaper-back                # single page, x 0..201 (left half of the sheet)
+background: {gradient: ["#ffffff", "#f3c08a"], angle: 180}
+elements:
+  - type: text
+    x: 20
+    y: 60
+    w: 161
+    h: 20
+    text: The end
+    font: Go Mono
+    size: 24
+    italic: true
+    align: center
+    valign: middle

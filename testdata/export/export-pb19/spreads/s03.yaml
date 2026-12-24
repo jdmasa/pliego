@@ -1,0 +1,3 @@
+type: pages
+elements:
+  - {type: photo, id: e610, x: 0, y: 20, w: 190, h: 150, src: images/land-1600x1200.jpg}

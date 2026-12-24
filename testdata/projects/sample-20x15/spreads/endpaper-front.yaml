@@ -1,0 +1,20 @@
+type: endpaper-front               # single page, x 0..201
+background: "#f4e9d8"
+elements:
+  - type: photo                    # empty photo slot (placeholder from a layout)
+    id: e1
+    x: 40
+    y: 25
+    w: 121
+    h: 80
+  - type: text
+    id: e2
+    x: 20
+    y: 112
+    w: 161
+    h: 14
+    text: For everyone who was there
+    font: Go Mono
+    size: 13
+    italic: true
+    align: center

@@ -1,0 +1,28 @@
+# Cover: back 210 + spine 8.2 + front 210 mm
+# Imported from FotoLibro (sheet 5).
+type: cover
+elements:
+  - type: photo
+    id: e10
+    on: front
+    x: 20
+    y: 20
+    w: 170
+    h: 110
+    src: images/a.jpg
+    x-pha: {id: 10, class: FrameBox, v: 13}
+  - type: text
+    id: e172
+    on: front
+    x: 9
+    y: 61.7
+    w: 191
+    h: 32
+    text: TITLE
+    font: Komika Text
+    size: 48
+    bold: true
+    padding: 6
+    baked: {file: import/baked/e172.png, bbox: [9, 61.7, 191, 32]}
+    x-pha: {id: 172, class: RTFBox, v: 13}
+x-pha: {id: 5, class: Sheet, v: 14}

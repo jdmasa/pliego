@@ -1,0 +1,20 @@
+type: pages
+
+# a photo and a caption
+elements:
+  - type: photo
+    id: p1
+    x: 10
+    y: 10
+    w: 80      # wide
+    h: 60
+    src: images/a.jpg
+
+  - type: text
+    id: t1
+    x: 110
+    y: 20
+    w: 80
+    h: 20
+    text: Hello
+    color: white

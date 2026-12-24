@@ -1,0 +1,5 @@
+type: cover
+background: "#2c3e50"
+elements:
+  - {type: text, id: e450, on: front, x: 27.9, y: 82.1, w: 142.1, h: 27.4, text: "2024", font: Go Mono, size: 40, align: center}
+  - {type: text, id: e8, on: spine, x: -56, y: 95, w: 141, h: 6, rotation: -90, text: "2024", font: Go Mono, size: 9, align: center}

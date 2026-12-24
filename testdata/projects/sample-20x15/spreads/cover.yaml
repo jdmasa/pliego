@@ -1,0 +1,84 @@
+# Cover: back 210 + spine 7.8 + front 210 = 427.8 x 153 mm, bleed 6
+type: cover
+background:
+  back: "#f4e9d8"
+  spine: "#c0392b"
+  front: {image: assets/backgrounds/paper-cream.jpg, fit: fill}
+elements:
+  - type: photo
+    id: e1
+    name: Cover photo
+    on: front
+    x: 20
+    y: 15
+    w: 170
+    h: 95
+    src: images/beach-sunset.jpg
+    zoom: 1.15
+    focus: [0.45, 0.42]
+    border: {width: 1.5, color: "#ffffff"}
+    shadow: {x: 1, y: 1.5, blur: 2.5, color: "#00000066"}
+  - type: text                     # rich text: an empty small paragraph, then a two-colour title
+    id: e2
+    on: front
+    x: 20
+    y: 114
+    w: 170
+    h: 30
+    align: center
+    text:
+      - {size: 6}
+      - runs:
+          - {text: "SUMMER ", font: Arial, size: 30, bold: true}
+          - {text: "2026", font: Arial, size: 30, bold: true, color: "#c0392b"}
+      - runs:
+          - {text: "a synthetic sample book", font: Go Mono, size: 10, italic: true, color: "#555555"}
+  - type: text
+    id: e3
+    name: Spine title
+    on: spine
+    x: -56.1                       # 120 x 6 box centred on the spine centre (3.9, 76.5), then turned
+    y: 73.5
+    w: 120
+    h: 6
+    rotation: -90
+    text: SUMMER 2026
+    font: Arial
+    size: 9
+    bold: true
+    color: white
+    align: center
+    valign: middle
+    locked: true
+  - type: text
+    id: e4
+    on: back
+    x: 30
+    y: 120
+    w: 150
+    h: 14
+    text: Made with Pliego
+    font: Imaginary Display        # deliberately missing: exercises the font fallback
+    size: 14
+    align: center
+  - type: shape
+    id: e5
+    on: back
+    x: 85
+    y: 30
+    w: 40
+    h: 40
+    shape: ellipse
+    fill: {gradient: ["#ffffff", "#c0392b"], radial: true}
+    stroke: {width: 0.8, color: "#7f1d12"}
+  - type: x-pha-calendar           # extension element: no live renderer, drawn from its baked raster
+    id: e900
+    on: back
+    x: 40
+    y: 78
+    w: 76
+    h: 52
+    render: baked
+    baked: {file: import/baked/e900.png, bbox: [40, 78, 76, 52]}
+    x-pha: {id: 900, class: CalendarBox, v: 3}
+x-pha: {id: 5, class: Sheet, v: 14}

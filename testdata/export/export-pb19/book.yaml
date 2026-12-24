@@ -1,0 +1,21 @@
+# Synthetic export test project (docs/export.md §7.2): the geometry of the
+# real "2024" book (ProBook 19x19, 50 pages) with the element boxes of the
+# worked example. Generated images only (internal/export tests).
+pliego: "1.0"
+title: Export test 19x19
+language: en
+product:
+  name: ProBook 19x19
+  page_count: {min: 20, max: 100, step: 2}
+page: {width: 190, height: 190, bleed: 3, safe: 10}
+cover:
+  layout: wrap
+  width: 199
+  height: 196
+  bleed: 6
+  safe: 10
+  spine: {base: 9, per_page: 0.4}
+endpapers: {front: true, back: true}
+spreads: [cover, endpaper-front, s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22, s23, s24, s25, endpaper-back]
+defaults: {font: Go Mono, size: 12, color: "#222222", background: "#ffffff"}
+export: {format: tiff, dpi: 300, bleed: true, single_pages: spread}

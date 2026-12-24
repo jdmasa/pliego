@@ -1,0 +1,23 @@
+# Pliego photobook. Lengths in millimetres. Hand edits are welcome; run `pliego check .` afterwards.
+# Synthetic test book for the editor (internal/edit tests).
+pliego: "1.0"
+title: Edit test
+product:
+  name: Fotolibro Plus 20x15, Tapa Acolchada
+  page_count: {min: 20, max: 60, step: 20}
+page:
+  width: 201
+  height: 147
+cover:
+  width: 210
+  height: 153
+  spine: {base: 7, per_page: 0.2}
+spreads:
+  - cover
+  - endpaper-front
+  - s01 # pages 1-2
+  - s02 # pages 3-4
+  - s03 # pages 5-6
+  - endpaper-back
+x-pha: {product_id: 38, cover_id: 7, source: test.PhA}
+x-book-note: keep me

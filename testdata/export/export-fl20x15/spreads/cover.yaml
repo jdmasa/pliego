@@ -1,0 +1,6 @@
+type: cover
+background: {back: "#f4e9d8", spine: "#c0392b", front: "#f4e9d8"}
+elements:
+  - {type: photo, id: e489, on: spine, x: -4.6, y: -6, w: 20.7, h: 165, src: images/tall-200x1500.jpg}
+  - {type: text, id: e425, on: spine, x: -84.2, y: 60.5, w: 196, h: 32, rotation: -90, text: "SUMMER HOLIDAYS", font: Go Mono, size: 20, align: center, valign: middle}
+  - {type: text, id: e172, on: front, x: 9, y: 20, w: 191, h: 30, text: "Title", font: Go Mono, size: 30, align: center}

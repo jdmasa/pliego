@@ -1,0 +1,21 @@
+# Synthetic export test project (docs/export.md §7.1): the geometry of the
+# real "bookA" book (FotoLibro Plus 20x15, 20 pages) with the element boxes of
+# the worked example. Generated images only (internal/export tests).
+pliego: "1.0"
+title: Export test 20x15
+language: en
+product:
+  name: Fotolibro Plus 20x15
+  page_count: {min: 20, max: 100, step: 2}
+page: {width: 201, height: 147, bleed: 3, safe: 10}
+cover:
+  layout: wrap
+  width: 210
+  height: 153
+  bleed: 6
+  safe: 10
+  spine: {base: 7, per_page: 0.2}
+endpapers: {front: true, back: true}
+spreads: [cover, endpaper-front, s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, endpaper-back]
+defaults: {font: Go Mono, size: 12, color: "#222222", background: "#ffffff"}
+export: {format: tiff, dpi: 300, bleed: true, single_pages: spread}

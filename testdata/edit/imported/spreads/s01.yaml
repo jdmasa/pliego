@@ -1,0 +1,41 @@
+# Pages 1-2. Left page x 0..201, right page x 201..402, fold at 201.
+# Imported from FotoLibro (sheet 17).
+type: pages
+elements:
+  - type: photo
+    id: e176
+    x: 15.4
+    y: 15.3
+    w: 152.8
+    h: 114.6
+    src: images/a.jpg
+    baked: {file: import/baked/e176.png, bbox: [15.4, 15.3, 152.8, 114.6]}
+    x-pha: {id: 176, class: FrameBox, v: 13}
+  - type: text
+    id: e428
+    x: 227.1
+    y: 54.7
+    w: 154.8
+    h: 34.3
+    text: A L'BOOKA LI AGRADA...
+    font: Komika Text
+    size: 48
+    bold: true
+    padding: 6
+    baked: {file: import/baked/e428.png, bbox: [227.1, 54.7, 154.8, 34.3]}
+    x-pha: {id: 428, class: RTFBox, v: 13}
+  - type: photo
+    x: 230
+    y: 100
+    w: 40
+    h: 30
+    src: images/b.png # the second photo
+  - type: x-sticker
+    id: e900
+    x: 300
+    y: 10
+    w: 20
+    h: 20
+    shape: star
+    x-data: [1, 2, 3]
+x-pha: {id: 17, class: Sheet, v: 14}

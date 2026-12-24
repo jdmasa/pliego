@@ -1,0 +1,34 @@
+# Pages 3-4. Left page x 0..201, right page x 201..402, fold at 201.
+# Imported from FotoLibro (sheet 18).
+type: pages
+background: "#fefefe"
+elements:
+  - type: text
+    id: e518
+    x: 16
+    y: 100.8
+    w: 123.1
+    h: 30.7
+    text:
+      - runs:
+          - El Jose viatja a Porto per feina i s'hi troba... el Torres! Mengen
+          - {text: ' francesinha', italic: true}
+          - .
+      - Després, s'afegeix la família.
+    font: Nexa Heavy
+    size: 14
+    baked: {file: import/baked/e518.png, bbox: [16, 100.8, 123.1, 30.7]}
+    x-pha: {id: 518, class: RTFBox, v: 13}
+  - type: photo
+    id: e1136
+    x: 210
+    y: 16.5
+    w: 157.4
+    h: 118
+    src: images/b.png
+    adjust: {red: 43, green: 43, blue: 43}
+    render: baked
+    baked: {file: import/baked/e1136.png, bbox: [210, 16.5, 157.4, 118]}
+    x-pha: {id: 1136, class: FrameBox, v: 13}
+    x-unknown-thing: {a: 1}
+x-pha: {id: 18, class: Sheet, v: 14}

@@ -1,0 +1,55 @@
+# Pliego sample project. Every picture is synthetic (internal/devtools/gensample).
+# Lengths in millimetres. Hand edits are welcome; run `pliego check .` afterwards.
+pliego: "1.0"
+title: Sample 20x15
+language: en
+
+product:
+  name: Sample 20x15 (synthetic, Fotolibro Plus geometry)
+  page_count: {min: 4, max: 60, step: 2}
+
+page:
+  width: 201
+  height: 147
+  bleed: 3
+  safe: 10
+
+cover:
+  layout: wrap
+  width: 210
+  height: 153
+  bleed: 6
+  safe: 10
+  spine: {base: 7, per_page: 0.2}   # 7 + 0.2 x 4 pages = 7.8 mm
+
+endpapers: {front: true, back: true}
+
+spreads:
+  - cover
+  - endpaper-front
+  - s01            # pages 1-2
+  - s02            # pages 3-4
+  - endpaper-back
+
+page_numbers:
+  style: arabic
+  format: "%1"
+  position: bottom-outside
+  offset: 6
+  font: Go Mono
+  size: 9
+  color: "#555555"
+
+defaults:
+  font: Arial
+  size: 12
+  color: "#222222"
+  background: "#ffffff"
+
+export:
+  format: tiff
+  dpi: 300
+  bleed: true
+  single_pages: spread
+
+x-sample: {generator: internal/devtools/gensample, note: synthetic images only}

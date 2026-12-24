@@ -1,0 +1,3 @@
+type: endpaper-front
+elements:
+  - {type: text, id: e300, x: 20, y: 60, w: 161, h: 20, text: "For grandpa", font: Go Mono, size: 18}

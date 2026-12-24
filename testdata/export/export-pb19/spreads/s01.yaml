@@ -1,0 +1,5 @@
+type: pages
+elements:
+  - {type: photo, id: e511, x: 16.0, y: 16.3, w: 166.4, h: 124.8, src: images/land-1600x1200.jpg}
+  - {type: photo, id: e512, x: 226.0, y: 16.3, w: 118.0, h: 157.4, src: images/port-1200x1600.jpg}
+  - {type: text, id: e514, x: 16.0, y: 148.0, w: 166.4, h: 25.7, text: "Summer", font: Go Mono, size: 14}

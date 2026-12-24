@@ -1,0 +1,66 @@
+# Pages 3-4: a full-bleed TIFF on the left page, a masked portrait (EXIF orientation 6) on the right.
+type: pages
+background: "#fbfaf7"
+page_numbers: {left: false}
+elements:
+  - type: photo                    # full bleed on the left page (TIFF: shown through a derivative)
+    id: e1
+    x: -3
+    y: -3
+    w: 204
+    h: 153
+    src: images/mountain.tif
+    locked: true
+  - type: photo                    # portrait stored sideways with EXIF orientation 6, oval vignette mask
+    id: e2
+    x: 236
+    y: 14
+    w: 80
+    h: 118
+    src: images/portrait-forest.jpg
+    zoom: 1.1
+    focus: [0.5, 0.45]
+    mask: assets/masks/oval-vignette.png
+  - type: photo                    # small original in a big frame: low-resolution warning
+    id: e3
+    x: 322
+    y: 14
+    w: 66
+    h: 50
+    src: images/lowres-snapshot.jpg
+    turn: 90
+    flip: h
+    adjust: {brightness: 10, saturation: -20}
+    effect: sepia
+  - type: image
+    id: e4
+    x: 350
+    y: 72
+    w: 30
+    h: 30
+    fit: stretch
+    src: assets/cliparts/star.png
+  - type: text
+    id: e5
+    x: 322
+    y: 105
+    w: 66
+    h: 28
+    padding: [2, 3, 2, 3]
+    fill: "#ffffffcc"
+    valign: bottom
+    line_height: 1.2
+    font: Arial
+    size: 9
+    text: |
+      Mountains on the left,
+      a forest on the right.
+  - type: shape                    # hidden elements are kept but not drawn
+    id: e6
+    x: 330
+    y: 140
+    w: 40
+    h: 4
+    radius: 1
+    fill: "#2c6fbb"
+    hidden: true

@@ -1,0 +1,4 @@
+type: endpaper-back
+elements:
+  - {type: photo, id: e9back, x: 20, y: 20, w: 150, h: 112.5, src: images/land-1600x1200.jpg}
+  - {type: text, id: e8back, x: 20, y: 150, w: 150, h: 20, text: "Endpaper", font: Go Mono, size: 14}
