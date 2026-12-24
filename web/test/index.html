@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pliego renderer checks</title>
+  <style>
+    body { font: 13px/1.4 system-ui, sans-serif; margin: 20px; color: #1d2229; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    #summary { font-weight: 600; margin: 8px 0 16px; }
+    .pass { color: #1d7a46; }
+    .fail { color: #c42b2b; font-weight: 600; }
+    li { margin: 2px 0; }
+    canvas { border: 1px solid #ccc; margin: 4px; vertical-align: top; }
+  </style>
+</head>
+<body>
+  <h1>Pliego renderer checks</h1>
+  <p>Unit checks for crop math, size buckets, colour adjustments, text breaking, geometry and a render smoke test of
+    every mock spread. Not embedded in the binary. Serve <code>web/</code> with any static server and open <code>/test/</code>.</p>
+  <div id="summary">Running…</div>
+  <ol id="results"></ol>
+  <div id="renders"></div>
+  <!-- The checks compare English texts: pin the interface language before any module reads it (docs/i18n.md).
+       ?lang=ca runs them in Catalan instead. -->
+  <script>localStorage.setItem('pliego.lang', new URLSearchParams(location.search).get('lang') || 'en');</script>
+  <script type="module" src="./test.js"></script>
+</body>
+</html>
