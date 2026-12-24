@@ -299,6 +299,7 @@ The id is the file stem. An optional `id:` key, if present, must equal it.
 | `mask` | path | none | grey or alpha image **stretched to the box**. White/opaque = visible (soft vignettes, ovals, torn edges). A file with alpha uses alpha; otherwise its luminance is used. This is how FotoLibro applies FrameBoxMask (verified on bookA.PhA). The editor's built-in masks are ordinary mask files, 8-bit grey PNGs named `assets/masks/pliego-<id>-<W>x<H>.png` and drawn at the frame's aspect (docs/masks.md, ADR-026) |
 | `mask_invert` | bool | false | |
 | `overlay` | path | none | RGBA artwork drawn **over** the photo and stretched to the box (the "frame" half of a FotoLibro `.mask` container) |
+| `caption` | `{text, font, size, color, align, box}` | none | text printed on the photo's frame, drawn after the overlay in the photo's own space, so it moves, rotates and resizes with it. `size` in pt (default 10), `font` empty = the book's default font, `color` default `#333333`, `align` `left`/`center`/`right` (default center), `box` `[x, y, w, h]` as fractions of the box (default `[0.05, 0.8, 0.9, 0.18]`), text vertically centred; `\n` starts a new line (docs/masks.md) |
 | `fill` | colour | transparent | colour behind the picture inside the box |
 
 **Crop semantics (normative).** All crop parameters act on the **displayed picture**: the source decoded, then EXIF orientation applied, then `turn`, then `flip`. Let that picture be IW × IH px, and let the box aspect be a = w/h.

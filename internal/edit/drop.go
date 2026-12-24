@@ -29,6 +29,7 @@ var (
 	knownToggle     = set("left", "right")
 	knownBorder     = set("width", "color")
 	knownShadow     = set("x", "y", "blur", "color")
+	knownCaption    = set("text", "font", "size", "color", "align", "box")
 	knownBaked      = set("file", "bbox")
 	knownAdjust     = set("brightness", "contrast", "saturation", "cyan_red", "magenta_green", "yellow_blue", "red", "green", "blue")
 	knownPara       = set("align", "list", "space_before", "space_after", "indent", "style", "runs")
@@ -37,7 +38,7 @@ var (
 
 	commonElementKeys = []string{"type", "id", "name", "x", "y", "w", "h", "on", "rotation", "opacity", "border", "shadow", "locked", "hidden", "render", "baked"}
 	kindElementKeys   = map[string][]string{
-		"photo": {"src", "fit", "zoom", "focus", "turn", "flip", "adjust", "effect", "redeye", "mask", "mask_invert", "overlay", "fill"},
+		"photo": {"src", "fit", "zoom", "focus", "turn", "flip", "adjust", "effect", "redeye", "mask", "mask_invert", "overlay", "caption", "fill"},
 		"image": {"src", "fit", "zoom", "focus", "turn", "flip", "adjust", "effect", "mask", "mask_invert"},
 		"text":  {"text", "valign", "line_height", "padding", "fill", "overflow"},
 		"shape": {"shape", "fill", "stroke", "radius"},

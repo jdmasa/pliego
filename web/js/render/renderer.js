@@ -121,6 +121,31 @@ function formatNumber(n, style) {
   return String(n);
 }
 
+/** Where a caption sits when the photo has no box of its own: the bottom strip of a polaroid. */
+export const DEFAULT_CAPTION_BOX = [0.05, 0.8, 0.9, 0.18];
+
+/**
+ * A photo's caption (docs/masks.md, "Captions") as a text element in the photo's LOCAL space
+ * (x, y relative to the photo's top-left, unrotated), or null when there is no text.
+ * @param {any} project @param {any} el
+ */
+export function captionElement(project, el) {
+  const c = el?.caption;
+  if (!c || typeof c.text !== 'string' || !c.text.trim() || !(el.w > 0 && el.h > 0)) return null;
+  const box = Array.isArray(c.box) && c.box.length === 4 ? c.box : DEFAULT_CAPTION_BOX;
+  const d = project?.book?.defaults || {};
+  const style = { font: c.font || d.font || 'Arial', size: +c.size > 0 ? +c.size : 10, color: c.color || '#333333ff',
+    bold: false, italic: false, underline: false, strike: false, highlight: null, letter_spacing: 0 };
+  const text = c.text.split('\n').map((line) => ({
+    align: c.align || 'center', list: null, space_before: 0, space_after: 0, indent: { left: 0, right: 0, first: 0 }, style,
+    runs: [{ text: line, ...style }],
+  }));
+  return {
+    type: 'text', id: `_cap_${el.id}`, x: box[0] * el.w, y: box[1] * el.h, w: box[2] * el.w, h: box[3] * el.h,
+    rotation: 0, opacity: 1, text, valign: 'middle', line_height: 'normal', padding: [0, 0, 0, 0], fill: null, overflow: 'visible',
+  };
+}
+
 function pageNumberElements(project, doc) {
   const pn = project?.book?.page_numbers;
   const info = doc?.info;
@@ -171,13 +196,19 @@ export function spreadNeeds(project, doc, scale, quality = 'screen') {
       if (wantsBaked(el)) add(el.baked.file, bakedNeed(project, el, u, cap));
       if (!LIVE_TYPES.has(el.type) || !(el.w > 0 && el.h > 0)) continue;
       if (el.type === 'text') styles.push(...textStyles(el));
+      const capEl = el.type === 'photo' && !wantsBaked(el) ? captionElement(project, el) : null;
+      if (capEl) styles.push(...textStyles(capEl));
       // Baked elements: live content is loaded only if the raster turns out to be missing (prepareSpread).
       if (wantsBaked(el)) continue;
       if ((el.type === 'photo' || el.type === 'image') && el.src) {
         add(el.src, pictureNeed(project, el, u, cap));
         if (el.mask) add(el.mask, boxNeed(project, el.mask, el, u, cap));
         if (el.type === 'photo' && el.overlay) add(el.overlay, boxNeed(project, el.overlay, el, u, cap));
-      } else if (el.type === 'photo' && el.mask) add(el.mask, boxNeed(project, el.mask, el, u, cap)); // masked empty slot (docs/masks.md)
+      } else if (el.type === 'photo') {
+        // empty slot: its mask shapes the placeholder and its frame (polaroid) is still drawn (docs/masks.md)
+        if (el.mask) add(el.mask, boxNeed(project, el.mask, el, u, cap));
+        if (el.overlay) add(el.overlay, boxNeed(project, el.overlay, el, u, cap));
+      }
       if (el.type === 'photo' && el.fill && typeof el.fill === 'object') addFill(el.fill, [0, 0, el.w, el.h]);
       if (el.type === 'shape' || el.type === 'text') addFill(el.fill, [0, 0, el.w, el.h]);
     }
@@ -388,6 +419,14 @@ function drawGroup(ctx, el, env, layout) {
     if (type === 'photo' && el.overlay) {
       const o = env.store.best(el.overlay);
       if (o) ctx.drawImage(o, 0, 0, w, h);
+    }
+    // The caption is part of the photo: drawn last, in its local space, so it moves and rotates with it.
+    const capEl = type === 'photo' ? captionElement(env.project, el) : null;
+    if (capEl) {
+      ctx.save();
+      ctx.translate(capEl.x, capEl.y);
+      drawTextLayout(ctx, layoutText(env.project, capEl));
+      ctx.restore();
     }
     return;
   }

@@ -13,7 +13,7 @@ import (
 var (
 	spreadKeys  = []string{"type", "id", "label", "background", "page_numbers", "elements", "designed_for"}
 	commonKeys  = []string{"type", "id", "name", "x", "y", "w", "h", "on", "rotation", "opacity", "border", "shadow", "locked", "hidden", "render", "baked"}
-	photoKeys   = []string{"src", "fit", "zoom", "focus", "turn", "flip", "adjust", "effect", "redeye", "mask", "mask_invert", "overlay", "fill"}
+	photoKeys   = []string{"src", "fit", "zoom", "focus", "turn", "flip", "adjust", "effect", "redeye", "mask", "mask_invert", "overlay", "caption", "fill"}
 	imageKeys   = []string{"src", "fit", "zoom", "focus", "turn", "flip", "adjust", "effect", "mask", "mask_invert"}
 	styleKeys   = []string{"font", "size", "color", "bold", "italic", "underline", "strike", "highlight", "letter_spacing"}
 	textBoxKeys = append([]string{"text", "align", "space_before", "space_after", "line_height", "valign", "padding", "fill", "overflow"}, styleKeys...)
@@ -24,6 +24,7 @@ var (
 	fillKeys    = []string{"color", "image", "pattern", "gradient", "fit", "tile", "zoom", "focus", "angle", "radial"}
 	borderKeys  = []string{"width", "color"}
 	shadowKeys  = []string{"x", "y", "blur", "color"}
+	captionKeys = []string{"text", "font", "size", "color", "align", "box"}
 	bakedKeys   = []string{"file", "bbox"}
 	indentKeys  = []string{"left", "right", "first"}
 	splitPages  = []string{"left", "right"}
@@ -433,6 +434,47 @@ func (d *dec) shadow(k, n *yaml.Node) *Shadow {
 	return s
 }
 
+// DefaultCaptionBox is the bottom strip of a polaroid frame.
+var DefaultCaptionBox = [4]float64{0.05, 0.8, 0.9, 0.18}
+
+func (d *dec) caption(k, n *yaml.Node) *Caption {
+	if isNull(n) {
+		return nil
+	}
+	if n.Kind != yaml.MappingNode {
+		d.errorf(n, "caption: expected {text, font, size, color, align, box}")
+		return nil
+	}
+	c := &Caption{Size: 10, Color: MustColor("#333333"), Align: "center", Box: DefaultCaptionBox}
+	for _, p := range d.pairs(n) {
+		switch p.k.Value {
+		case "text":
+			c.Text, _ = d.str(p.k, p.v)
+		case "font":
+			c.Font, _ = d.str(p.k, p.v)
+		case "size":
+			d.positive(p.k, p.v, &c.Size, false)
+		case "color":
+			if col, ok := d.color(p.k, p.v); ok {
+				c.Color = col
+			}
+		case "align":
+			c.Align = d.enum(p.k, p.v, "center", "left", "center", "right")
+		case "box":
+			if l, ok := d.numList(p.k, p.v, 4); ok {
+				if l[0] < 0 || l[1] < 0 || l[2] <= 0 || l[3] <= 0 || l[0]+l[2] > 1.0001 || l[1]+l[3] > 1.0001 {
+					d.errorf(p.v, "caption.box: expected [x, y, w, h] as fractions of the frame (0 to 1)")
+				} else {
+					c.Box = [4]float64{l[0], l[1], l[2], l[3]}
+				}
+			}
+		default:
+			d.unknown(p, captionKeys, &c.Extra)
+		}
+	}
+	return c
+}
+
 func (d *dec) baked(k, n *yaml.Node) *Baked {
 	if isNull(n) {
 		return nil
@@ -766,6 +808,10 @@ func (d *dec) pictureKey(p kv, e *Element) {
 		e.MaskInvert, _ = d.boolv(p.k, p.v)
 	case "overlay":
 		e.Overlay = d.optPath(p.k, p.v)
+	case "caption":
+		if e.Type == "photo" {
+			e.Caption = d.caption(p.k, p.v)
+		}
 	case "fill":
 		e.FillColor = d.optColor(p.k, p.v)
 	}

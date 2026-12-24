@@ -503,6 +503,31 @@ func (c *compactor) elementPairs(e *OMap, typ, group string) []pair {
 		yamlio.Set(m, "color", colourNode(col))
 		addExtra(m, s, knownShadow)
 		return one(m)
+	case "caption":
+		cp, _ := v.(*OMap)
+		if cp == nil {
+			return nil
+		}
+		m := yamlio.FlowMap()
+		if s, _ := getS(cp, "text"); s != "" {
+			yamlio.Set(m, "text", yamlio.Str(s))
+		}
+		if s, _ := getS(cp, "font"); s != "" {
+			yamlio.Set(m, "font", yamlio.Str(s))
+		}
+		yamlio.Set(m, "size", yamlio.Num(getF(cp, "size"), 2))
+		col, _ := getS(cp, "color")
+		yamlio.Set(m, "color", colourNode(col))
+		if s, _ := getS(cp, "align"); s != "" && s != "center" {
+			yamlio.Set(m, "align", yamlio.Str(s))
+		}
+		if a, _ := cp.Get("box"); a != nil {
+			if l, ok := a.([]any); ok && len(l) == 4 {
+				yamlio.Set(m, "box", nums(l, 4))
+			}
+		}
+		addExtra(m, cp, knownCaption)
+		return one(m)
 	case "baked":
 		b, _ := v.(*OMap)
 		if b == nil {

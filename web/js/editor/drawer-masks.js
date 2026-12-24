@@ -12,7 +12,7 @@ import { hitList } from './selection.js';
 import {
   MASKS, MASK_MIME, maskPreview, maskBlob, maskable, maskChange, neededMasks, builtinOf, maskLabel, maskInfo, maskSize, GROUP_LABELS,
 } from './masks.js';
-import { FRAMES, FRAME_MIME, frameInfo, framePreview, frameBlob, frameable, frameChange, neededOverlays, builtinFrameOf } from './overlays.js';
+import { FRAMES, FRAME_MIME, frameInfo, framePreview, frameBlob, frameable, frameChange, neededOverlays, builtinFrameOf, captionFor } from './overlays.js';
 
 const BORDER_MSG = t('A frame with a mask has no border: the border is hidden while the mask is on (remove the mask to see it again).');
 
@@ -261,4 +261,53 @@ export function maskSection(ed, el, disabled) {
       h('button', { type: 'button', class: 'btn small', disabled, onclick: open, title: t('Choose a mask in the Masks tab') }, t('Change\u2026')),
       el.mask ? h('button', { type: 'button', class: 'btn small', disabled, onclick: () => applyMask(ed, null, [el.id]) }, t('Remove')) : null),
     el.mask && el.border && el.border.width > 0 ? h('div', { class: 'note warn' }, BORDER_MSG) : null);
+}
+
+/** Fonts offered for captions (the book's own text font is the default). Handwriting-like ones first. */
+const CAPTION_FONTS = ['Ink Free', 'Segoe Print', 'Segoe Script', 'Comic Sans MS', 'Georgia', 'Arial', 'Courier New', 'Times New Roman'];
+
+/**
+ * The caption row of the Properties panel (docs/masks.md, "Captions"): shown for a photo with a polaroid frame
+ * (or any caption). The caption belongs to the photo, so it moves, rotates and resizes with it. Each change is one
+ * undo step.
+ */
+export function captionSection(ed, el, disabled) {
+  if (!frameable(el) || (!el.caption && !builtinFrameOf(el.overlay))) return null;
+  const c = el.caption || captionFor(builtinFrameOf(el.overlay) || 'polaroid', el);
+  const set = (label, patch) => ed.editElements(label, [el.id], (x) => ({ ...x, caption: { ...(x.caption || c), ...patch } }));
+  const text = h('textarea', {
+    class: 'text-input caption-text', rows: '2', maxlength: '500', disabled, placeholder: t('Write a caption…'),
+    'aria-label': t('Caption text'),
+    onchange: (e) => set(t('Caption text'), { text: e.target.value.replace(/\r/g, '') }),
+    onkeydown: (e) => { e.stopPropagation(); if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) e.target.blur(); },
+  });
+  text.value = c.text || '';
+  const listId = `caption-fonts-${el.id}`;
+  const font = h('input', {
+    class: 'text-input', type: 'text', list: listId, disabled, value: c.font || '', placeholder: t('Book font'),
+    'aria-label': t('Caption font'), title: t('Caption font'),
+    onchange: (e) => set(t('Caption font'), { font: e.target.value.trim() }),
+    onkeydown: (e) => e.stopPropagation(),
+  });
+  const size = h('input', {
+    class: 'text-input num', type: 'number', min: '4', max: '200', step: '1', disabled, value: String(c.size || 10),
+    'aria-label': t('Caption size in points'), title: t('Caption size in points'),
+    onchange: (e) => { const v = Math.max(4, Math.min(200, Math.round(+e.target.value || 10))); set(t('Caption size'), { size: v }); },
+    onkeydown: (e) => e.stopPropagation(),
+  });
+  const colour = h('input', {
+    type: 'color', disabled, value: String(c.color || '#333333ff').slice(0, 7), 'aria-label': t('Caption colour'), title: t('Caption colour'),
+    onchange: (e) => set(t('Caption colour'), { color: `${e.target.value}ff` }),
+  });
+  const alignBtn = (a, label) => h('button', {
+    type: 'button', class: 'icon-btn' + ((c.align || 'center') === a ? ' active' : ''), disabled, title: label, 'aria-label': label,
+    'aria-pressed': String((c.align || 'center') === a), onclick: () => set(t('Caption alignment'), { align: a }),
+  }, icon(`i-align-${a}`));
+  return h('section', { class: 'insp-section caption-section' },
+    h('h3', null, t('Caption')),
+    text,
+    h('datalist', { id: listId }, ...CAPTION_FONTS.map((f) => h('option', { value: f }))),
+    h('div', { class: 'field-row' }, font, size, h('span', { class: 'unit' }, 'pt'), colour),
+    h('div', { class: 'field-row' }, alignBtn('left', t('Align left')), alignBtn('center', t('Centre')), alignBtn('right', t('Align right'))),
+    h('p', { class: 'hint small' }, t('The caption is part of the photo: it moves, turns and prints with it.')));
 }

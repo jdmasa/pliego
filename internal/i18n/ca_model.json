@@ -109,5 +109,7 @@
   "unknown key %q (kept as is)": "clau desconeguda %q (es conserva tal com és)",
   "unknown key %q; did you mean %q? (kept as is)": "clau desconeguda %q; volies dir %q? (es conserva tal com és)",
   "use / as the path separator, not \\": "fes servir / com a separador de camí, no \\",
-  "zoom: must be at least 0.05": "zoom: ha de ser com a mínim 0,05"
+  "zoom: must be at least 0.05": "zoom: ha de ser com a mínim 0,05",
+  "caption: expected {text, font, size, color, align, box}": "caption: s'esperava {text, font, size, color, align, box}",
+  "caption.box: expected [x, y, w, h] as fractions of the frame (0 to 1)": "caption.box: s'esperava [x, y, w, h] com a fraccions del marc (de 0 a 1)"
 }

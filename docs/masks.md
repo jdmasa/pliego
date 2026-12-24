@@ -113,6 +113,28 @@ The **Frames** group at the top of the **Masks and frames** tab puts a print-lik
   - `internal/edit/masks.go`: `StoreOverlay`;
   - `web/test/overlays-test.js`.
 
+## Captions
+
+A photo can carry a `caption` (format §5.2): text printed on its frame, typically the polaroid's wide bottom strip.
+
+- Choosing a polaroid frame gives the photo an empty caption fitted to the card's bottom strip. The size fills
+  about half the strip. The ink is dark on light cards and light on the black card.
+- **Properties → Caption:** type the text (Ctrl+Enter or a click outside applies it), and choose the font
+  (handwriting fonts such as Ink Free or Segoe Print are suggested; empty = the book's font), the size in pt, the
+  colour and the alignment. Each change is one undo step.
+- The caption belongs to the photo: it moves, rotates and resizes with it, and the export prints it exactly as
+  shown. It is drawn after the card, and the mask does not cut it.
+- Choosing another frame keeps the text, font, size and alignment, moves the box to the new card's strip, and
+  changes the ink only if it was still the default. **No frame** removes the caption with the card (undo brings
+  it back).
+- **Layouts:** layouts don't keep captions.
+- **Code:**
+  - `captionElement` in `web/js/render/renderer.js` turns the caption into a text element in the photo's
+    space;
+  - `captionFor` / `captionBox` in `web/js/editor/overlays.js`;
+  - `captionSection` in `drawer-masks.js`;
+  - Go: `model.Caption`, decoding in `model/spread.go`, `edit/validate.go` and `edit/compact.go`.
+
 ## Not done
 
 - Masks on cliparts (`type: image`), inverted masks from the tab, and user mask files (a "load your own mask").

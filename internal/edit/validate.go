@@ -441,6 +441,38 @@ func (v *validator) element(e *OMap, typ, path string) {
 		v.boolKey(e, path, "mask_invert")
 		if typ == "photo" {
 			v.pathKey(e, path, "overlay", true)
+			if c, ok := v.object(e, path, "caption", true); ok {
+				cp := path + "caption."
+				if x, ok := c.Get("text"); ok {
+					if s, isS := x.(string); !isS || len([]rune(s)) > 500 {
+						v.bad(cp+"text", "caption text must be a string of at most 500 characters")
+					}
+				}
+				if x, ok := c.Get("font"); ok {
+					if _, isS := x.(string); !isS {
+						v.bad(cp+"font", "caption font must be a string")
+					}
+				}
+				v.rangeNum(c, cp, "size", 1, 400, false)
+				v.colourKey(c, cp, "color", false)
+				v.enumKey(c, cp, "align", false, "left", "center", "right")
+				if x, ok := c.Get("box"); ok {
+					a, isA := x.([]any)
+					good := isA && len(a) == 4
+					if good {
+						f := make([]float64, 4)
+						for i := range a {
+							if f[i], good = num(a[i]); !good {
+								break
+							}
+						}
+						good = good && f[0] >= 0 && f[1] >= 0 && f[2] > 0 && f[3] > 0 && f[0]+f[2] <= 1.0001 && f[1]+f[3] <= 1.0001
+					}
+					if !good {
+						v.bad(cp+"box", "caption box must be [x, y, w, h] as fractions of the frame (0 to 1)")
+					}
+				}
+			}
 			v.colourKey(e, path, "fill", true)
 		}
 	case "text":

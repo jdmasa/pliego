@@ -2,8 +2,9 @@
 // Called from test.js: await (await import('./overlays-test.js')).run(check)
 
 import {
-  overlaySize, overlayPath, builtinFrameOf, frameWindow, withFrame, frameChange, neededOverlays, renderFrame, framePreview,
+  overlaySize, overlayPath, builtinFrameOf, frameWindow, withFrame, frameChange, neededOverlays, renderFrame, framePreview, captionBox,
 } from '../js/editor/overlays.js';
+import { captionElement } from '../js/render/renderer.js';
 
 export async function run(check) {
   check('frames: overlay size keeps the aspect, longest side 2048', overlaySize(150, 100).join() === '2048,1368' && overlaySize(80, 120).join() === '1368,2048');
@@ -28,6 +29,23 @@ export async function run(check) {
   check('frames: one command, only photo frames change', !!res.cmd && res.changed.length === 1 && res.list[1] === text);
   const need = neededOverlays(res.changed);
   check('frames: needed overlay files', need.length === 1 && need[0].id === 'polaroid-cream' && need[0].W === 2048 && need[0].H === 1368, JSON.stringify(need));
+
+  // Captions (docs/masks.md, "Captions")
+  const cap = on.caption;
+  const box = captionBox('polaroid', 150, 100);
+  check('captions: a polaroid gets an empty caption on its bottom strip', !!cap && cap.text === '' && cap.box.join() === box.join()
+    && box[1] > 0.8 && box[1] + box[3] <= 1 && cap.align === 'center' && cap.size >= 6, JSON.stringify(cap));
+  const typed = { ...on, caption: { ...cap, text: 'Menorca 2024', color: '#aa0000ff' } };
+  const black = withFrame(typed, 'polaroid-black');
+  check('captions: another frame keeps the text and a chosen colour, the box follows the card', black.caption.text === 'Menorca 2024' && black.caption.color === '#aa0000ff');
+  const plain = withFrame(on, 'polaroid-black');
+  check('captions: default ink turns light on the black card', plain.caption.color === '#f2f2f2ff', plain.caption.color);
+  check('captions: removing the frame removes the caption', withFrame(typed, null).caption === null);
+  const ce = captionElement({ book: { defaults: { font: 'Georgia' } } }, typed);
+  check('captions: drawn as a text element in the photo\'s own space', !!ce && Math.abs(ce.x - box[0] * 150) < 1e-6 && Math.abs(ce.y - box[1] * 100) < 1e-6
+    && ce.text[0].runs[0].text === 'Menorca 2024' && ce.text[0].style.font === 'Georgia' && ce.valign === 'middle', JSON.stringify(ce && [ce.x, ce.y, ce.w, ce.h]));
+  check('captions: two lines become two paragraphs; empty text draws nothing',
+    captionElement(null, { ...typed, caption: { ...typed.caption, text: 'a\nb' } }).text.length === 2 && captionElement(null, on) === null);
 
   const prev = framePreview('polaroid-black', 108, 72);
   check('frames: the tab preview is a page canvas (it can be styled and shown)', prev instanceof HTMLCanvasElement && !!prev.style && prev.width === 108);

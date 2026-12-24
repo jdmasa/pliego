@@ -14,7 +14,7 @@ import { renderAdjustRows } from '../editor/photo-dialog.js';
 import { MIXED, commonStyle, commonAlign, setTextStyle, setTextAlign, normHex, hex6, showHex } from '../editor/text-style.js';
 import { partsFor, bookDefault, colourAt, PART_LABELS } from '../editor/backgrounds.js';
 import { openColourPopover } from '../editor/drawer-backgrounds.js';
-import { maskSection } from '../editor/drawer-masks.js';
+import { maskSection, captionSection } from '../editor/drawer-masks.js';
 import { t, tn, num } from '../i18n.js';
 
 const TYPE_NAMES = { photo: t('Photo frame'), image: t('Image / clipart'), text: t('Text box'), shape: t('Shape') };
@@ -296,6 +296,7 @@ export function renderProperties(ed) {
   // ---- the photo or text tools first: what the user came for, above the fold on small screens (review UX-6)
   if (el.type === 'photo') sections.push(renderPhotoSection(ed, el, disabled));
   if (el.type === 'photo') sections.push(maskSection(ed, el, disabled));
+  if (el.type === 'photo') sections.push(captionSection(ed, el, disabled));
   if (el.type === 'text') sections.push(textSection(ed, el, disabled));
 
   // ---- position and size

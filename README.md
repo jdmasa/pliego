@@ -16,7 +16,7 @@ Windows app, without losing a single photo.
 |---|---|
 | ![Start screen](docs/screenshots/readme-start.png) | ![New photobook dialog](docs/screenshots/readme-new-book.png) |
 
-![Editing a double page, with a polaroid frame and the Masks and frames tab](docs/screenshots/readme-polaroid.png)
+![Editing a double page: a polaroid frame with a handwritten caption, and the Masks and frames tab](docs/screenshots/readme-polaroid-caption.png)
 
 *All screenshots use the synthetic sample book in `testdata/`.*
 
@@ -42,7 +42,7 @@ Windows app, without losing a single photo.
 - **Make photos look good.**
   - Brightness, contrast, saturation, colour balance, black & white, sepia, Auto, borders and shadows.
   - **Masks**: rounded corners, circle, heart, star, soft edges, stamp and more.
-  - **Polaroid frames** in white, cream or black.
+  - **Polaroid frames** in white, cream or black, with a caption on the bottom strip that moves with the photo.
 - **Layouts.** Save the arrangement of any page as a layout and reuse it. 14 starter layouts are included.
   Your own layouts are listed first.
 - **Export for printing.** **Check** first:

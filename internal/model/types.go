@@ -309,6 +309,22 @@ type Shadow struct {
 
 func (s Shadow) MarshalJSON() ([]byte, error) { type a Shadow; return withExtra(a(s), s.Extra) }
 
+// Caption is the text printed on a photo's frame (docs/masks.md, "Polaroid
+// frames"): it belongs to the photo, so it moves, rotates and resizes with it.
+// Box is [x, y, w, h] as fractions of the element box (unrotated); Size is in
+// points; an empty Font means the book's default text font.
+type Caption struct {
+	Text  string     `json:"text"`
+	Font  string     `json:"font"`
+	Size  float64    `json:"size"`
+	Color string     `json:"color"`
+	Align string     `json:"align"`
+	Box   [4]float64 `json:"box"`
+	Extra *OMap      `json:"-"`
+}
+
+func (c Caption) MarshalJSON() ([]byte, error) { type a Caption; return withExtra(a(c), c.Extra) }
+
 // Baked is an import fallback raster.
 type Baked struct {
 	File  string     `json:"file"`
@@ -420,7 +436,8 @@ type Element struct {
 	Mask       *string
 	MaskInvert bool
 	Overlay    *string
-	FillColor  *string // photo and text: colour behind the content
+	Caption    *Caption // photo: text on its frame
+	FillColor  *string  // photo and text: colour behind the content
 
 	// text
 	Text       []Paragraph
@@ -493,6 +510,7 @@ func (e Element) MarshalJSON() ([]byte, error) {
 		m.Set("mask_invert", e.MaskInvert)
 		if e.Type == "photo" {
 			m.Set("overlay", e.Overlay)
+			m.Set("caption", e.Caption)
 			m.Set("fill", e.FillColor)
 		}
 	case "text":

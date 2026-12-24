@@ -118,15 +118,50 @@ const sameShadow = (a, b) => !!a && !!b && a.x === b.x && a.y === b.y && a.blur 
 export function withFrame(el, id) {
   if (!id) {
     if (!builtinFrameOf(el.overlay)) return el;
-    const n = { ...el, overlay: null };
+    const n = { ...el, overlay: null, caption: null }; // the caption lives on the card: it goes with it
     if (sameShadow(el.shadow, PRINT_SHADOW)) n.shadow = null; // the shadow the frame added goes with it
     return n;
   }
   const path = overlayPath(id, el.w, el.h);
-  if (el.overlay === path) return el;
-  const n = { ...el, overlay: path };
+  if (el.overlay === path && el.caption) return el;
+  const n = { ...el, overlay: path, caption: captionFor(id, el) };
   if (!el.shadow) n.shadow = { ...PRINT_SHADOW };
   return n;
+}
+
+/** Default caption colours: dark ink on light cards, light ink on the black card. */
+const INK = { light: '#333333ff', dark: '#f2f2f2ff' };
+const luminance = (hex) => {
+  const n = parseInt(String(hex).slice(1, 7), 16) || 0;
+  return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+};
+const inkFor = (id) => (luminance(BY_ID.get(id)?.card || '#ffffff') < 0.5 ? INK.dark : INK.light);
+
+/**
+ * The caption box of frame `id` on element `el`: the card's bottom strip, as fractions of the box
+ * [x, y, w, h] (docs/masks.md, "Captions"), with a little margin.
+ */
+export function captionBox(id, w, hgt) {
+  const f = BY_ID.get(id) || FRAMES[0];
+  const m = Math.min(w, hgt);
+  const side = f.side * m, bottom = f.bottom * m;
+  const r4 = (v) => Math.round(v * 10000) / 10000;
+  return [r4(side / w), r4((hgt - bottom * 0.92) / hgt), r4((w - 2 * side) / w), r4((bottom * 0.84) / hgt)];
+}
+
+/**
+ * The caption a frame gives a photo: the text, font and alignment the photo already has are kept; the box
+ * follows the new card, the ink follows the card colour unless the user chose another, and a new caption gets
+ * a size that fills about half the strip.
+ */
+export function captionFor(id, el) {
+  const old = el.caption || null;
+  const box = captionBox(id, el.w, el.h);
+  const stripMm = box[3] * el.h;
+  const size = Math.max(6, Math.min(48, Math.round(stripMm * 0.55 * 2.835))); // mm → pt
+  const oldInk = old?.color;
+  const color = !oldInk || oldInk === INK.light || oldInk === INK.dark ? inkFor(id) : oldInk;
+  return { text: old?.text || '', font: old?.font || '', size: old?.size || size, color, align: old?.align || 'center', box };
 }
 
 /** One-step command putting frame `id` (null removes) on photo frames `ids`. Returns {cmd, list, changed}. */
