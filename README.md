@@ -133,6 +133,12 @@ go run ./internal/devtools/exportcheck -zip FILE.zip BOOK/exports/FOLDER   # re-
 Provider sizes were measured in the providers' web editors (about ±1 mm; the Hofmann sizes are estimates).
 Always check your export with the provider's own preview before ordering.
 
+## License
+
+Pliego is free software under the [GNU General Public License v3.0](LICENSE): you may use, study, share and
+change it, and versions you distribute must stay under the same license with their source code.
+`internal/export/jpeg444/` is a modified copy of Go's `image/jpeg` encoder and keeps its BSD license.
+
 ## Disclaimer
 
 Pliego is an independent project. It is not affiliated with FotoPrix, Hofmann or LibrePhotos. "FotoLibro",
