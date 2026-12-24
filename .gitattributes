@@ -1,0 +1,6 @@
+# Same line endings on every OS: YAML round-trip tests compare bytes.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.tif binary
+*.pha binary

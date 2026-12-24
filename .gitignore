@@ -1,0 +1,18 @@
+# builds
+bin/
+*.exe
+
+# caches Pliego makes inside books (derivatives, locks)
+.cache/
+
+# tests over the maintainer's real books (they name private books; they skip without PLIEGO_REAL_BOOKS anyway)
+*realbooks_test.go
+crosscheck_test.go
+
+# local scratch
+/projects/
+/work/
+*.tmp
+__pycache__/
+.vscode/
+.idea/
