@@ -1,0 +1,187 @@
+# Export presets (docs/export.md §3). Data, not code: adding a provider means
+# editing this file. Lengths in millimetres. Validated by presets_test.go.
+version: 1
+presets:
+  - id: generic-bleed
+    name: "Generic: spreads with bleed"
+    provider: ""
+    notes: "The book's own size, bleed included. One image per double page, the cover in one piece. For any print shop."
+    suggest_for: []
+    target: book
+    book: {area: bleed, single_pages: false}
+    formats: [tiff, png, jpeg]
+    format: tiff
+    dpi: 300
+    cover_layouts: [one, three, none]
+    cover_layout: one
+    cover_hinges: false
+    endpapers_options: [sheet, page, skip]
+    endpapers: sheet
+
+  - id: generic-trim
+    name: "Generic: spreads without bleed"
+    provider: ""
+    notes: "The book's own size, cut exactly at the page edge (no bleed)."
+    suggest_for: []
+    target: book
+    book: {area: trim, single_pages: false}
+    formats: [tiff, png, jpeg]
+    format: tiff
+    dpi: 300
+    cover_layouts: [one, three, none]
+    cover_layout: one
+    cover_hinges: false
+    endpapers_options: [sheet, page, skip]
+    endpapers: sheet
+
+  - id: generic-pages
+    name: "Generic: single pages"
+    provider: ""
+    notes: "Every page as its own image, with bleed on all four sides. The cover as back, spine and front."
+    suggest_for: []
+    target: book
+    book: {area: bleed, single_pages: true}
+    formats: [tiff, png, jpeg]
+    format: tiff
+    dpi: 300
+    cover_layouts: [three, one, none]
+    cover_layout: three
+    cover_hinges: false
+    endpapers_options: [page, sheet, skip]
+    endpapers: page
+
+  - id: fotoprix-fotolibro-20x15
+    name: "FotoPrix web – Fotolibro 20x15 (Tapa dura laminada mate)"
+    provider: FotoPrix web
+    notes: "Sizes measured in the FotoPrix web editor (about ±1 mm). FotoPrix accepts PNG and JPEG. Check the result with FotoPrix's 'Vista Previa' before ordering."
+    suggest_for: ["Fotolibro Plus 20x15", "Fotolibro 20x15"]
+    target: product
+    product:
+      name: "Fotolibro 20x15, Tapa dura laminada mate"
+      measured: "2026-12-16, FotoPrix web editor rulers, ±1 mm"
+      pages: {min: 26, max: 170, step: 2}
+      inner:
+        width: 400
+        height: 150
+        source_area: bleed
+        safety: {outer: 5, gutter: 10}
+      cover:
+        height: 153
+        back: 189.5
+        hinge: 18
+        front: 189.5
+        spine: {base: 9.1, per_page: 0.0347, round: 0.1}
+        logo: {rect: [93, 138, 21, 7], margin: 2}
+        reference: {sheet: [485, 193]}
+    formats: [png, jpeg]
+    format: png
+    dpi: 300
+    cover_layouts: [one, three, none]
+    cover_layout: one
+    cover_hinges: true
+    endpapers_options: [skip, inner]
+    endpapers: skip
+    mappings: [auto, adapt, fill, fit]
+    mapping: auto
+
+  - id: fotoprix-probook-21x21
+    name: "FotoPrix web – ProBook 21x21 (Tapa Dura laminada mate)"
+    provider: FotoPrix web
+    notes: "Sizes measured in the FotoPrix web editor (about ±1 mm; the page height 20.2 cm is not confirmed yet). Lay-flat pages: no gutter. FotoPrix accepts PNG and JPEG."
+    suggest_for: ["ProBook 19x19", "ProBook"]
+    target: product
+    product:
+      name: "ProBook 21x21, Tapa Dura laminada mate"
+      measured: "2026-12-16, FotoPrix web editor rulers, ±1 mm; spine confirmed at 50 pages"
+      pages: {min: 40, max: 60, step: 2}
+      inner:
+        width: 420
+        height: 202
+        source_area: bleed
+        safety: {outer: 4, gutter: 0}
+      cover:
+        height: 208.5
+        back: 200.5
+        hinge: 18
+        front: 200.5
+        spine: {base: 6.0, per_page: 0.475, round: 0.1}
+        logo: {rect: [99, 194, 20, 7], margin: 2}
+        reference: {sheet: [538.5, 242.5]}
+    formats: [png, jpeg]
+    format: png
+    dpi: 300
+    cover_layouts: [one, three, none]
+    cover_layout: one
+    cover_hinges: true
+    endpapers_options: [skip, inner]
+    endpapers: skip
+    mappings: [auto, adapt, fill, fit]
+    mapping: auto
+
+  - id: hofmann-cuadrado-21x21
+    name: "Hofmann – Álbum Cuadrado Grande 21x21 (Tapa dura)"
+    provider: Hofmann
+    notes: "Sizes estimated from Hofmann's editor (±1 mm); check with Vista previa before ordering. The images include Hofmann's 4.5 mm bleed on every side (cut off when printed). Hofmann's accepted upload formats are not confirmed; PNG and JPEG are the safe choice."
+    suggest_for: ["Álbum de Fotos Cuadrado Grande 21x21", "Álbum Cuadrado Grande 21x21"]
+    target: product
+    product:
+      name: "Álbum de Fotos Cuadrado Grande 21x21, Tapa dura"
+      measured: "2026-12-19, estimated from 8 screenshots of the Hofmann web editor (no rulers), ±1 mm"
+      pages: {min: 24, max: 160, step: 2}
+      inner:
+        width: 429
+        height: 219
+        source_area: bleed
+        safety: {outer: 7.5, gutter: 0}
+      cover:
+        height: 219
+        back: 214.5
+        hinge: 0
+        front: 214.5
+        bleed: 4.5
+        spine: {base: 5.0, per_page: 0.089, round: 0.1}
+        logo: {rect: [179.5, 189.5, 25, 10], margin: 2, what: "a barcode at the bottom right of the back cover, next to the spine"}
+    formats: [png, jpeg]
+    format: png
+    dpi: 300
+    cover_layouts: [one, three, none]
+    cover_layout: one
+    cover_hinges: true
+    endpapers_options: [page, skip]
+    endpapers: page
+    mappings: [auto, adapt, fill, fit]
+    mapping: auto
+
+  - id: hofmann-apaisado-20x15
+    name: "Hofmann – Álbum Apaisado Mediano 20x15 (Tapa dura)"
+    provider: Hofmann
+    notes: "Sizes estimated from Hofmann's editor (±1 mm); check with Vista previa before ordering. The images include Hofmann's 4.5 mm bleed on every side (cut off when printed). Hofmann's accepted upload formats are not confirmed; PNG and JPEG are the safe choice."
+    suggest_for: ["Álbum Apaisado Mediano 20x15", "Álbum de Fotos Apaisado Mediano 20x15"]
+    target: product
+    product:
+      name: "Álbum Apaisado Mediano 20x15, Tapa dura"
+      measured: "2026-12-19, estimated from 8 screenshots of the Hofmann web editor (no rulers), ±1 mm"
+      pages: {min: 24, max: 160, step: 2}
+      inner:
+        width: 409
+        height: 159
+        source_area: bleed
+        safety: {outer: 7.5, gutter: 0}
+      cover:
+        height: 159
+        back: 204.5
+        hinge: 0
+        front: 204.5
+        bleed: 4.5
+        spine: {base: 5.0, per_page: 0.089, round: 0.1}
+        logo: {rect: [169.5, 129.5, 25, 10], margin: 2, what: "a barcode at the bottom right of the back cover, next to the spine"}
+    formats: [png, jpeg]
+    format: png
+    dpi: 300
+    cover_layouts: [one, three, none]
+    cover_layout: one
+    cover_hinges: true
+    endpapers_options: [page, skip]
+    endpapers: page
+    mappings: [auto, adapt, fill, fit]
+    mapping: auto
