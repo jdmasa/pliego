@@ -124,6 +124,9 @@ A photo can carry a `caption` (format §5.2): text printed on its frame, typical
 - **Properties → Caption:** type the text (Ctrl+Enter or a click outside applies it), and choose the font
   (handwriting fonts such as Ink Free or Segoe Print are suggested; empty = the book's font), the size in pt, the
   colour and the alignment. Each change is one undo step.
+- **Shrink to fit:** the chosen size is the largest size. Text that needs more lines than the strip holds, or a
+  word wider than the strip, is drawn smaller (half-point steps, down to 4 pt; below that it overflows). The stored
+  size does not change, so shorter text or a bigger frame brings the full size back (`fitCaption` in the renderer).
 - The caption belongs to the photo: it moves, rotates and resizes with it, and the export prints it exactly as
   shown. It is drawn after the card, and the mask does not cut it.
 - Choosing another frame keeps the text, font, size and alignment, moves the box to the new card's strip, and

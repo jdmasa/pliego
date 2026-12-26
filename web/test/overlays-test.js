@@ -4,7 +4,8 @@
 import {
   overlaySize, overlayPath, builtinFrameOf, frameWindow, withFrame, frameChange, neededOverlays, renderFrame, framePreview, captionBox,
 } from '../js/editor/overlays.js';
-import { captionElement } from '../js/render/renderer.js';
+import { captionElement, fitCaption, CAPTION_MIN_SIZE } from '../js/render/renderer.js';
+import { layoutText } from '../js/render/text.js';
 import { extractLayout, applyLayout } from '../js/editor/layouts.js';
 
 export async function run(check) {
@@ -47,6 +48,21 @@ export async function run(check) {
     && ce.text[0].runs[0].text === 'Menorca 2024' && ce.text[0].style.font === 'Georgia' && ce.valign === 'middle', JSON.stringify(ce && [ce.x, ce.y, ce.w, ce.h]));
   check('captions: two lines become two paragraphs; empty text draws nothing',
     captionElement(null, { ...typed, caption: { ...typed.caption, text: 'a\nb' } }).text.length === 2 && captionElement(null, on) === null);
+
+  // Captions shrink to fit the strip: the chosen size is the largest
+  {
+    const P = { book: { defaults: { font: 'Arial' } } };
+    const sz = (c) => c.text[0].style.size;
+    const short = { ...typed, id: 'f1', caption: { ...typed.caption, text: 'Hi', size: 12 } };
+    check('captions: short text keeps its size', sz(fitCaption(P, short)) === 12);
+    const long = { ...typed, id: 'f2', caption: { ...typed.caption, text: 'Menorca, estiu 2024, amb tota la colla a la platja de sa Mesquida', size: 40 } };
+    const fl = fitCaption(P, long);
+    check('captions: long text shrinks until it fits the strip', sz(fl) < 40 && sz(fl) >= CAPTION_MIN_SIZE && !layoutText(P, fl).overflow, String(sz(fl)));
+    check('captions: shrinking is cached per element', fitCaption(P, long) === fl);
+    const word = { ...typed, id: 'f3', caption: { ...typed.caption, text: 'Supercalifragilisticexpialidocious', size: 30 } };
+    const fw = fitCaption(P, word);
+    check('captions: a long word shrinks instead of breaking', sz(fw) < 30 && layoutText(P, fw).lines.length === 1, String(sz(fw)));
+  }
 
   // Layouts keep a built-in frame by id and its caption style, never the text (docs/layouts.md)
   {

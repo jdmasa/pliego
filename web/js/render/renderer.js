@@ -38,7 +38,7 @@ import { paintBackground, paintFill, fillNeed, normFill, backgroundParts } from 
 import { drawPicture, drawPlaceholder, roundRect } from './photo.js';
 import { adjusted, maskAlpha } from './adjust.js';
 import { layoutText, drawTextLayout, textStyles, isEditingText } from './text.js';
-import { resolveFont, loadFaces } from './fonts.js';
+import { resolveFont, loadFaces, fontsVersion } from './fonts.js';
 import { hasShadow, setShadow } from './shadow.js';
 import { wantsBaked, drawBaked, clamp01 } from './baked.js';
 
@@ -129,12 +129,12 @@ export const DEFAULT_CAPTION_BOX = [0.05, 0.8, 0.9, 0.18];
  * (x, y relative to the photo's top-left, unrotated), or null when there is no text.
  * @param {any} project @param {any} el
  */
-export function captionElement(project, el) {
+export function captionElement(project, el, size = 0) {
   const c = el?.caption;
   if (!c || typeof c.text !== 'string' || !c.text.trim() || !(el.w > 0 && el.h > 0)) return null;
   const box = Array.isArray(c.box) && c.box.length === 4 ? c.box : DEFAULT_CAPTION_BOX;
   const d = project?.book?.defaults || {};
-  const style = { font: c.font || d.font || 'Arial', size: +c.size > 0 ? +c.size : 10, color: c.color || '#333333ff',
+  const style = { font: c.font || d.font || 'Arial', size: size > 0 ? size : +c.size > 0 ? +c.size : 10, color: c.color || '#333333ff',
     bold: false, italic: false, underline: false, strike: false, highlight: null, letter_spacing: 0 };
   const text = c.text.split('\n').map((line) => ({
     align: c.align || 'center', list: null, space_before: 0, space_after: 0, indent: { left: 0, right: 0, first: 0 }, style,
@@ -144,6 +144,49 @@ export function captionElement(project, el) {
     type: 'text', id: `_cap_${el.id}`, x: box[0] * el.w, y: box[1] * el.h, w: box[2] * el.w, h: box[3] * el.h,
     rotation: 0, opacity: 1, text, valign: 'middle', line_height: 'normal', padding: [0, 0, 0, 0], fill: null, overflow: 'visible',
   };
+}
+
+/** The smallest size (pt) a caption shrinks to; below it the text overflows the strip. */
+export const CAPTION_MIN_SIZE = 4;
+
+const fitCache = new WeakMap();
+
+/** True when no single word of `cap` is wider than its box (the layout would break it mid-word). */
+function wordsFit(project, cap) {
+  const words = cap.text.flatMap((p) => p.runs[0].text.split(/\s+/).filter(Boolean));
+  if (!words.length) return true;
+  const probe = { ...cap, w: 1e6, text: words.map((wd) => ({ ...cap.text[0], runs: [{ ...cap.text[0].runs[0], text: wd }] })) };
+  return layoutText(project, probe).lines.every((ln) => ln.contentW <= cap.w + 0.01);
+}
+
+const fits = (project, cap) => !layoutText(project, cap).overflow && wordsFit(project, cap);
+
+/**
+ * The caption as drawn: like captionElement(), but the chosen size is the LARGEST size. Text that does not fit
+ * the strip (too many lines, or a word wider than the strip) is made smaller, down to CAPTION_MIN_SIZE, in half-point
+ * steps. Cached per element, project and loaded fonts.
+ * @param {any} project @param {any} el
+ */
+export function fitCaption(project, el) {
+  const cap = captionElement(project, el);
+  if (!cap) return null;
+  const v = fontsVersion();
+  const hit = fitCache.get(el);
+  if (hit && hit.v === v && hit.project === project && hit.caption === el.caption && hit.w === el.w && hit.h === el.h) return hit.cap;
+  let out = cap;
+  const max = cap.text[0].style.size;
+  if (!fits(project, cap) && max > CAPTION_MIN_SIZE) {
+    // Binary search on half points: the largest size that fits.
+    let lo = CAPTION_MIN_SIZE * 2, hi = Math.floor(max * 2) - 1;
+    out = captionElement(project, el, CAPTION_MIN_SIZE);
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const c = captionElement(project, el, mid / 2);
+      if (fits(project, c)) { out = c; lo = mid + 1; } else hi = mid - 1;
+    }
+  }
+  fitCache.set(el, { v, project, caption: el.caption, w: el.w, h: el.h, cap: out });
+  return out;
 }
 
 function pageNumberElements(project, doc) {
@@ -421,7 +464,7 @@ function drawGroup(ctx, el, env, layout) {
       if (o) ctx.drawImage(o, 0, 0, w, h);
     }
     // The caption is part of the photo: drawn last, in its local space, so it moves and rotates with it.
-    const capEl = type === 'photo' ? captionElement(env.project, el) : null;
+    const capEl = type === 'photo' ? fitCaption(env.project, el) : null;
     if (capEl) {
       ctx.save();
       ctx.translate(capEl.x, capEl.y);
