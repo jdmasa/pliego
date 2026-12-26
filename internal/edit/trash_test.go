@@ -36,7 +36,13 @@ func TestDeleteProject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if res.Title != "Edit test" || res.Project != "imported" || filepath.Dir(res.Trash) != filepath.Join(f.root, ".trash") ||
+	// Compare resolved paths: on CI the temp folder may be given in its 8.3 short form (RUNNER~1).
+	sameDir := func(a, b string) bool {
+		ra, ea := filepath.EvalSymlinks(a)
+		rb, eb := filepath.EvalSymlinks(b)
+		return ea == nil && eb == nil && strings.EqualFold(ra, rb)
+	}
+	if res.Title != "Edit test" || res.Project != "imported" || !sameDir(filepath.Dir(res.Trash), filepath.Join(f.root, ".trash")) ||
 		!strings.HasPrefix(filepath.Base(res.Trash), "imported-") {
 		t.Errorf("result %+v", res)
 	}
