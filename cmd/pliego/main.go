@@ -59,6 +59,9 @@ Options:
                         when free, else a random port;
                         server: 0.0.0.0:8080
   --no-browser          do not open the browser (desktop mode)
+  --window              open Pliego in its own window (WebView2, Windows) instead
+                        of the browser; the default of pliego-desktop.exe
+  --browser             open the browser even in pliego-desktop.exe
   --server              server mode (binds 0.0.0.0:8080 unless --listen)
   --token-file FILE     server mode: require this token (cookie via /?t=TOKEN,
                         or "Authorization: Bearer TOKEN")
@@ -66,8 +69,60 @@ Options:
   --dev-web DIR         serve the UI from DIR instead of the embedded copy
 `
 
+// windowDefault is "1" in pliego-desktop.exe, the Windows GUI build (docs/desktop.md):
+//
+//	go build -ldflags "-H=windowsgui -X main.windowDefault=1" -o bin/pliego-desktop.exe ./cmd/pliego
+//
+// It opens a desktop window by default, has no console (output goes to a log file) and shows failures in a
+// message box.
+var windowDefault string
+
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	if windowDefault != "1" {
+		os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	}
+	out := &lastLine{w: io.Discard}
+	if f := openLog(); f != nil {
+		defer f.Close()
+		out.w = f
+	}
+	code := run(os.Args[1:], out, out)
+	if code != 0 {
+		showError("Pliego could not start.\n\n" + out.last)
+	}
+	os.Exit(code)
+}
+
+// openLog opens <user config dir>/pliego/pliego-desktop.log for the GUI build (a new log on every start).
+func openLog() *os.File {
+	d, err := os.UserConfigDir()
+	if err != nil {
+		return nil
+	}
+	dir := filepath.Join(d, "pliego")
+	if os.MkdirAll(dir, 0o755) != nil {
+		return nil
+	}
+	f, err := os.Create(filepath.Join(dir, "pliego-desktop.log"))
+	if err != nil {
+		return nil
+	}
+	return f
+}
+
+// lastLine passes writes on and remembers the last non-empty line (for the failure message box).
+type lastLine struct {
+	w    io.Writer
+	last string
+}
+
+func (l *lastLine) Write(p []byte) (int, error) {
+	for _, s := range strings.Split(string(p), "\n") {
+		if s = strings.TrimSpace(s); s != "" {
+			l.last = s
+		}
+	}
+	return l.w.Write(p)
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
@@ -169,6 +224,7 @@ type serveOpts struct {
 	root, listen, tokenFile, devWeb string
 	library                         string // --library (user library folder)
 	noBrowser, server, insecure     bool
+	window, browser                 bool // --window (desktop window), --browser (a browser tab)
 	maxUploadMB                     int64
 	maxImageMB                      int64 // --max-image-upload (editor photo uploads)
 }
@@ -184,6 +240,8 @@ func parseServe(name string, args []string, stderr io.Writer) (serveOpts, []stri
 	fl.StringVar(&o.tokenFile, "token-file", "", "server mode token file")
 	fl.StringVar(&o.devWeb, "dev-web", "", "serve the UI from this folder")
 	fl.BoolVar(&o.noBrowser, "no-browser", false, "do not open the browser")
+	fl.BoolVar(&o.window, "window", false, "open a desktop window instead of the browser")
+	fl.BoolVar(&o.browser, "browser", false, "open the browser even in the desktop app")
 	fl.BoolVar(&o.server, "server", false, "server mode")
 	fl.BoolVar(&o.insecure, "insecure-no-auth", false, "allow server mode without a token")
 	fl.Int64Var(&o.maxUploadMB, "max-upload", server.DefaultMaxUpload>>20, "largest .PhA upload in MB")
@@ -250,6 +308,16 @@ func runServe(cmd string, args []string, stdout, stderr io.Writer) int {
 	if mode == server.ModeDesktop && !isLoopback(host) && host != "" {
 		logger.Printf("desktop mode only listens on 127.0.0.1; use `pliego serve --server` to listen on %s", listen)
 		return 2
+	}
+	// Desktop window (docs/desktop.md) instead of a browser tab; one window per user.
+	useWindow := mode == server.ModeDesktop && !o.browser && !o.noBrowser && (o.window || windowDefault == "1")
+	if useWindow && !windowSupported() {
+		logger.Printf("%v; opening the browser instead", errNoWebView)
+		useWindow = false
+	}
+	if useWindow && !singleInstance() {
+		fmt.Fprintln(stdout, "Pliego is already open; its window was brought to the front.")
+		return 0
 	}
 	if mode == server.ModeDesktop && host != "127.0.0.1" {
 		// Desktop mode always binds 127.0.0.1 (architecture §4.1).
@@ -365,6 +433,24 @@ func runServe(cmd string, args []string, stdout, stderr io.Writer) int {
 		u := fmt.Sprintf("http://127.0.0.1:%d/?t=%s", port, token)
 		if openPID != "" {
 			u += "#/p/" + url.PathEscape(openPID)
+		}
+		if useWindow {
+			fmt.Fprintf(stdout, "Desktop window on http://127.0.0.1:%d/\n", port)
+			go func() {
+				if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+					logger.Print(err)
+				}
+			}()
+			err := openWindow(u)
+			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+			defer cancel()
+			srv.Shutdown(ctx)
+			if err != nil {
+				logger.Printf("cannot open the window: %v. Install it from https://go.microsoft.com/fwlink/p/?LinkId=2124703 "+
+					"or start Pliego with --browser", err)
+				return 1
+			}
+			return 0
 		}
 		fmt.Fprintf(stdout, "Open %s\n", u)
 		fmt.Fprintln(stdout, "Close this window (or press Ctrl+C) to stop Pliego.")

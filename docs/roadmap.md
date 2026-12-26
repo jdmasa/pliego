@@ -2,7 +2,10 @@
 
 What is done is in the [README](../README.md#status). This is what comes next, roughly in order.
 
-## 1. A desktop app (Wails + WebView2)
+## 1. A desktop app (WebView2)
+
+**Status:** the window is done (`pliego-desktop.exe`, see [desktop.md](desktop.md)), built with a plain WebView2
+window over the local server (option B below) rather than Wails. Still to do: icon, installer, releases, signing.
 
 Today Pliego works like this:
 
@@ -50,9 +53,7 @@ app with an NSIS installer.
 
 - **Cliparts** (decorative images) and **background images / patterns**. The model already supports them
   (`image` elements, `fill` with an image).
-- **Re-make masks and polaroid frames** when a frame is resized. Today the shape stretches until it is chosen
-  again.
-- Layouts that keep masks and frames copied from a book (today only built-in masks are kept).
+- Layouts that keep masks and frames copied from a book (today only built-in masks and frames are kept).
 - Import FotoLibro's own layouts (only the ~20 layouts installed locally can be read; see `kb/library-format.md`).
 - Red-eye removal and colour filters in the photo dialog. An adjustment preview that follows frame rotation.
 - Spanish as a third interface language (the i18n is ready: add `web/js/i18n/es-*.js` and a server catalog).

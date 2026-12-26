@@ -59,8 +59,10 @@ Windows app, without losing a single photo.
 
 ## Getting started
 
-1. Build it (see below) or download a release, then double-click `pliego.exe`. Pliego opens your browser.
-   Keep the small window open while you work; closing it stops Pliego.
+1. Build it (see below) or download a release, then double-click `pliego-desktop.exe`. Pliego opens in its
+   own window (Windows, using the Microsoft Edge WebView2 Runtime that comes with Windows 10 and 11). Closing
+   the window saves your changes and stops Pliego. `pliego.exe` is the same program in a browser tab, with a
+   console window that must stay open; use it on other systems or if you prefer the browser.
 2. Click **Fotollibre nou** (*New photobook*), or **Importa de FotoLibro** (*Import from FotoLibro*) to bring
    in an old book. To switch the language, use **Idioma / Language** at the top right.
 3. Add photos, arrange them, then click **Exporta per imprimir** (*Export for printing*). The images are saved
@@ -83,6 +85,7 @@ computers. FotoLibro books are uploaded from the browser.
 
 ```sh
 go build -o bin/pliego.exe ./cmd/pliego      # Go 1.25; no Node/npm needed
+go build -ldflags "-H=windowsgui -X main.windowDefault=1" -o bin/pliego-desktop.exe ./cmd/pliego   # the window app
 go vet ./... && go test ./...
 go run ./internal/devtools/webtest           # browser checks in headless Edge/Chrome
 bin/pliego.exe --root SCRATCH_DIR --library SCRATCH_DIR/library   # try it on scratch copies

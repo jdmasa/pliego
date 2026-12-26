@@ -139,3 +139,22 @@ func TestRootNear(t *testing.T) {
 		t.Fatalf("folder next to the exe: %q", got)
 	}
 }
+
+// The GUI build's failure message box shows the last line written.
+func TestLastLine(t *testing.T) {
+	var b bytes.Buffer
+	l := &lastLine{w: &b}
+	l.Write([]byte("Pliego 0.1\n"))
+	l.Write([]byte("pliego: cannot open projects root X: denied\n\n"))
+	if l.last != "pliego: cannot open projects root X: denied" || !strings.Contains(b.String(), "Pliego 0.1") {
+		t.Fatalf("%q", l.last)
+	}
+}
+
+// --window and --browser parse; --browser wins over the desktop build's default.
+func TestWindowFlags(t *testing.T) {
+	o, _, err := parseServe("pliego", []string{"--window", "--browser"}, &bytes.Buffer{})
+	if err != nil || !o.window || !o.browser {
+		t.Fatalf("%+v %v", o, err)
+	}
+}

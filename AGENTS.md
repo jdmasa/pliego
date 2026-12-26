@@ -21,7 +21,8 @@ Non-technical family users on Windows who make a few photobooks a year and order
 ## Commands
 
 ```sh
-go build -o bin/pliego.exe ./cmd/pliego     # Go 1.25, stdlib + yaml.v3 + x/image; no Node/npm
+go build -o bin/pliego.exe ./cmd/pliego     # Go 1.25, stdlib + yaml.v3 + x/image + go-webview2; no Node/npm
+go build -ldflags "-H=windowsgui -X main.windowDefault=1" -o bin/pliego-desktop.exe ./cmd/pliego   # desktop window build (docs/desktop.md)
 go vet ./... && go test ./...               # unit + API tests (no -race needed; works without a C compiler)
 gofmt -l .                                  # must print nothing
 go run ./internal/devtools/webtest          # browser checks in headless Edge/Chrome (web/test/*.js)
@@ -41,7 +42,7 @@ bin/pliego.exe --root SCRATCH --library SCRATCH/library   # run against scratch 
 
 | Path | Purpose |
 |---|---|
-| `cmd/pliego` | CLI entry: desktop mode (default, opens the browser), `serve`, `import`, `check` |
+| `cmd/pliego` | CLI entry: desktop mode (default, opens the browser; `--window` or the `pliego-desktop.exe` build opens a WebView2 window, `window_windows.go`), `serve`, `import`, `check` |
 | `assets.go` | `//go:embed all:web`: the UI is inside the binary |
 | `internal/server` | HTTP API, auth (cookie token + CSRF header), static files, SSE events |
 | `internal/edit` | Save pipeline: revisions/If-Match, atomic writes, single-writer lock, uploads, masks/overlays, trash |
