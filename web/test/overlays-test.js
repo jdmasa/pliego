@@ -6,6 +6,9 @@ import {
 } from '../js/editor/overlays.js';
 import { captionElement, fitCaption, CAPTION_MIN_SIZE } from '../js/render/renderer.js';
 import { layoutText } from '../js/render/text.js';
+import { reshaped, needsReshape } from '../js/editor/reshape.js';
+import { maskPath } from '../js/editor/masks.js';
+import { diffChange } from '../js/editor/commands.js';
 import { extractLayout, applyLayout } from '../js/editor/layouts.js';
 
 export async function run(check) {
@@ -62,6 +65,21 @@ export async function run(check) {
     const word = { ...typed, id: 'f3', caption: { ...typed.caption, text: 'Supercalifragilisticexpialidocious', size: 30 } };
     const fw = fitCaption(P, word);
     check('captions: a long word shrinks instead of breaking', sz(fw) < 30 && layoutText(P, fw).lines.length === 1, String(sz(fw)));
+  }
+
+  // Resizing redraws built-in masks and frames for the new shape (docs/masks.md, "Resizing")
+  {
+    const fr = { ...typed, id: 'r1', mask: maskPath('heart', 150, 100) };
+    const wide = { ...fr, w: 200 };
+    const r = reshaped(wide);
+    check('resize: mask and frame files follow the new shape', r.mask === maskPath('heart', 200, 100) && r.overlay === overlayPath('polaroid', 200, 100), JSON.stringify([r.mask, r.overlay]));
+    check('resize: the caption keeps its text and moves to the new strip', r.caption.text === 'Menorca 2024' && r.caption.color === '#aa0000ff'
+      && r.caption.box.join() === captionBox('polaroid', 200, 100).join());
+    check('resize: same shape or imported files are no change', reshaped(fr) === fr && reshaped({ ...el, w: 300, overlay: 'assets/overlays/gold.png', mask: 'assets/masks/M.tif' }).overlay === 'assets/overlays/gold.png');
+    const cmd = diffChange('s01', 'Resize', [fr, el], [wide, { ...el, x: 5 }]);
+    check('resize: only resized frames with built-in shapes need redrawing', needsReshape(cmd).join() === 'r1');
+    const big = { ...fr, w: 300, h: 200 };
+    check('resize: a uniform scale keeps the files', needsReshape(diffChange('s01', 'Resize', [fr], [big])).length === 0);
   }
 
   // Layouts keep a built-in frame by id and its caption style, never the text (docs/layouts.md)

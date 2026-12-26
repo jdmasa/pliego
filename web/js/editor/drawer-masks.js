@@ -12,6 +12,8 @@ import { hitList } from './selection.js';
 import {
   MASKS, MASK_MIME, maskPreview, maskBlob, maskable, maskChange, neededMasks, builtinOf, maskLabel, maskInfo, maskSize, GROUP_LABELS,
 } from './masks.js';
+import { diffChange } from './commands.js';
+import { reshaped, needsReshape } from './reshape.js';
 import { FRAMES, FRAME_MIME, frameInfo, framePreview, frameBlob, frameable, frameChange, neededOverlays, builtinFrameOf, captionFor } from './overlays.js';
 
 const BORDER_MSG = t('A frame with a mask has no border: the border is hidden while the mask is on (remove the mask to see it again).');
@@ -85,6 +87,33 @@ export async function ensureOverlays(ed, elements) {
     toast(t('The frame could not be added to the book: {error}', { error: e?.message || e }), 'error');
     return false;
   }
+}
+
+/**
+ * After a commit that resized photo frames: redraw their built-in masks and frames for the new shape. The files are
+ * stored first (until then the old file is shown stretched); the change then joins the resize's undo step when that
+ * is still the last step, otherwise it becomes its own.
+ */
+export async function refreshShapes(ed, cmd) {
+  const ids = needsReshape(cmd);
+  if (!ids.length || ed.sid !== cmd.sid) return;
+  const sid = cmd.sid;
+  const fresh = ids.map((id) => ed.element(id)).filter(Boolean).map(reshaped);
+  if (!(await ensureMasks(ed, fresh)) || !(await ensureOverlays(ed, fresh))) return;
+  if (ed.sid !== sid || !ed.canEdit()) return;
+  const prev = ed.elements().slice();
+  let any = false;
+  for (const id of ids) {
+    const cur = ed.element(id);
+    const n = reshaped(cur);
+    if (cur && n !== cur) { ed.store.putLive(sid, n); any = true; }
+  }
+  if (!any) return;
+  const rc = diffChange(sid, cmd.label, prev, ed.elements().slice(), { selBefore: cmd.selAfter, selAfter: cmd.selAfter });
+  if (!rc) return;
+  const top = ed.history.undoStack[ed.history.undoStack.length - 1];
+  if (top === cmd && cmd.absorb(rc)) ed.store.changed(sid, [...rc.after.els.keys()]);
+  else { ed.history.push(rc); ed.store.changed(sid, [...rc.after.els.keys()]); }
 }
 
 /** Put built-in frame `id` (null = remove) on the photo frames `ids` of the current spread: one undo step. */

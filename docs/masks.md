@@ -21,8 +21,13 @@ still moves and zooms inside the frame as usual. Masks imported from FotoLibro b
 - **Export:** the export is drawn by the same renderer, so masked photos print exactly as shown.
 
 A circle, heart, star and hexagon keep their proportions and sit in the middle of the frame; the other masks fill the
-frame. Masks are drawn for the frame's shape when you choose them: after a big change of the frame's proportions,
-choose the mask again to redraw it (until then it is stretched with the frame, like every mask in the format).
+frame. Masks are drawn for the frame's shape.
+
+**Resizing:** when a frame with a built-in mask or frame changes shape (a resize handle, or W/H in Properties), Pliego
+draws the files for the new shape (`reshaped()` in `web/js/editor/reshape.js`), stores them, and puts them on the
+photo. Until they are stored (a moment) the old file is shown stretched. The redraw joins the resize's undo step, so
+one Ctrl+Z undoes both. A uniform scale keeps the same files (they are named by aspect ratio). Imported FotoLibro
+masks and overlays are never redrawn; they stretch with the frame, like every mask in the format.
 
 ## How masks are stored (format §5.2, ADR-026)
 
@@ -108,7 +113,7 @@ The **Frames** group at the top of the **Masks and frames** tab puts a print-lik
 - **Layouts:** a layout keeps a built-in frame by id (`frame: builtin:polaroid-cream`); applying it redraws the
   card for the new frame's shape and stores the file before the change. Imported overlays are dropped (a layout
   never refers to a file of a book).
-- **Resizing:** resizing stretches the card until the frame is chosen again.
+- **Resizing:** the card is redrawn for the new shape and the caption moves to the new strip (see "Resizing" above).
 - **Code:**
   - `web/js/editor/overlays.js`: catalogue, drawing, `frameChange`;
   - `drawer-masks.js`: the tab, `applyFrame`, `ensureOverlays`;
@@ -144,4 +149,3 @@ A photo can carry a `caption` (format §5.2): text printed on its frame, typical
 ## Not done
 
 - Masks on cliparts (`type: image`), inverted masks from the tab, and user mask files (a "load your own mask").
-- Redrawing a built-in mask (or frame) automatically when the frame is resized.

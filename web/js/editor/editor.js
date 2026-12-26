@@ -35,7 +35,7 @@ import { openBookSettings } from './book-settings.js';
 import { PhotosTab } from './drawer-photos.js';
 import { LayoutsTab } from './drawer-layouts.js';
 import { BackgroundsTab } from './drawer-backgrounds.js';
-import { MasksTab } from './drawer-masks.js';
+import { MasksTab, refreshShapes } from './drawer-masks.js';
 
 // Teardown of an earlier editor of this page, per book: a re-opened book waits for it (save, then release)
 // before asking for the lock, so the two never overlap (review F3).
@@ -443,6 +443,8 @@ export class Editor {
     if (!cmd) { this.redraw(); return null; }
     this.history.push(cmd);
     this.store.changed(this.sid, [...cmd.after.els.keys()]);
+    // Resized photos: built-in masks and frames are redrawn for the new shape (docs/masks.md, "Resizing").
+    refreshShapes(this, cmd).catch((e) => console.error(e));
     return cmd;
   }
 
