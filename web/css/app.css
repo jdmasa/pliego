@@ -129,6 +129,14 @@ a.brand:hover { background: var(--panel-2); }
 .toolgroup { display: flex; align-items: center; gap: 2px; padding: 0 4px; }
 .toolgroup + .toolgroup { border-left: 1px solid var(--line); padding-left: 10px; gap: 8px; }
 .version { color: var(--text-3); font-size: 12px; }
+button.version { background: none; border: 0; padding: 2px 4px; cursor: pointer; border-radius: 4px; }
+button.version:hover { color: var(--accent); text-decoration: underline; }
+/* New version available (start screen, docs/desktop.md "Updates") */
+.update-banner { display: flex; align-items: center; gap: 12px; padding: 8px 20px; background: var(--accent-soft);
+  color: var(--text); border-bottom: 1px solid var(--line); font-size: 14px; }
+.update-banner[hidden] { display: none; }
+.update-banner .update-text { flex: 1; }
+.btn.small { padding: 4px 10px; font-size: 13px; }
 /* Interface language (start screen, docs/i18n.md) */
 .lang-switch { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 13px; }
 .lang-switch .lang-select { height: 32px; min-width: 96px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }

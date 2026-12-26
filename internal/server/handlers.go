@@ -32,6 +32,7 @@ func (s *Server) handleApp(w http.ResponseWriter, r *http.Request) {
 		"import": map[string]any{"max_upload": s.maxUpload()}, // FotoLibro .PhA upload (imports.go)
 		"export": s.exportAppInfo(),                           // print export (exports.go)
 		"edit":   s.editAppInfo(),                             // editor (edit.go)
+		"update": map[string]any{"enabled": s.updates != nil}, // new-release check (update.go)
 	})
 }
 

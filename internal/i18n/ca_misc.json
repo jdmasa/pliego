@@ -1,4 +1,8 @@
 {
+  "could not reach GitHub to look for a new version": "no s'ha pogut connectar amb GitHub per mirar si hi ha una versió nova",
+  "the update check is off": "la comprovació d'actualitzacions està desactivada",
+  "no release found": "no s'ha trobat cap versió publicada",
+  "cannot open the browser: %v": "no es pot obrir el navegador: %v",
   "%s must be a colour like #1a2b3c.": "%s ha de ser un color com #1a2b3c.",
   "A layout needs at least one photo frame or text box.": "Una maqueta necessita com a mínim un marc de foto o un quadre de text.",
   "Caption": "Peu de foto",

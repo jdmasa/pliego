@@ -90,9 +90,44 @@ the portable NSIS zip works).
   passed the window check, the installer stopped while Pliego was open, and the uninstall removed everything it
   added and kept the books.
 
+## Releases
+
+- `.github/workflows/ci.yml` runs on every push to `main` and every pull request (Windows runner): gofmt, vet,
+  `go test`, the browser checks, Linux/macOS compile checks, both Windows programs and the installer. They are kept
+  as the `pliego-windows` artifact for 14 days.
+- `.github/workflows/release.yml` runs when a tag `vX.Y.Z` is pushed:
+
+  ```sh
+  git tag v0.2.0 && git push origin v0.2.0
+  ```
+
+  The tag sets the version everywhere (`-X pliego/internal/server.Version`, the `.syso` version resources, the
+  installer). The release gets `Pliego-Setup-X.Y.Z.exe`, `Pliego-X.Y.Z-portable.exe` (the window program, no
+  install), `pliego-X.Y.Z-windows-amd64-console.exe`, browser-mode builds for Linux and macOS (amd64, arm64) and
+  `SHA256SUMS.txt`, plus notes generated from the commits.
+- Before tagging, set `server.Version` and the versions in `cmd/pliego/winres/winres.json` to the new number, so
+  local builds say the same.
+
+## Updates
+
+Pliego tells you when a newer release is on GitHub (`internal/update`, `internal/server/update.go`,
+`web/js/ui/update-banner.js`).
+
+- The start screen asks the server; the server asks
+  `https://api.github.com/repos/jdmasa/pliego/releases/latest` at most every **12 hours**. The answer is cached in
+  memory and in `%LocalAppData%\pliego\update.json`, so restarts don't ask again. Nothing about you or your books is
+  sent; the User-Agent is `Pliego/<version>`. Drafts, pre-releases and tags that are not `vX.Y.Z` are ignored.
+- When the release is newer, a banner says "Pliego X.Y.Z is available (you have …)". **Download** opens the release
+  page in your default browser (`POST /api/update/open` opens only the GitHub release page from the cached
+  answer). **Not now** hides the banner until an even newer version comes out. Clicking the version number in the
+  top bar checks again (at most once a minute).
+- Pliego never downloads or installs anything by itself: you run the new installer over the old one (books and
+  settings stay).
+- Only in desktop mode (`pliego.exe` and `pliego-desktop.exe`), never in server mode. Turn it off with
+  `--no-update-check` or `PLIEGO_NO_UPDATE_CHECK=1`.
+
 ## Not done yet
 
-- GitHub Actions releases (tests, the two builds, the installer on a `v*` tag) and a version check.
 - The installed app still uses `%USERPROFILE%\Pliego` as its books folder; the roadmap suggested
   `Documents\Pliego`.
 - Code signing (SmartScreen warns about unsigned programs).

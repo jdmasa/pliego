@@ -1,23 +1,27 @@
 # Build Pliego for Windows: bin\pliego.exe (console / browser), bin\pliego-desktop.exe (window) and, when NSIS is
 # available, the installer dist\Pliego-Setup-<version>.exe (docs/desktop.md).
 #
-#   powershell -ExecutionPolicy Bypass -File build\windows\build.ps1 [-Makensis C:\path\to\makensis.exe]
+#   powershell -ExecutionPolicy Bypass -File build\windows\build.ps1 [-Makensis C:\path\to\makensis.exe] [-Version 1.2.3]
+#
+# -Version (default: server.Version in the source) is written into the programs and the installer name.
 #
 # The icon and version resources (cmd\pliego\rsrc_windows_*.syso) are committed; regenerate them after changing
 # cmd\pliego\winres\winres.json or the icon with:
 #   cd cmd\pliego; go run github.com/tc-hib/go-winres@v0.3.3 make --arch amd64,arm64
-param([string]$Makensis = '')
+param([string]$Makensis = '', [string]$Version = '')
 
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 Set-Location $root
 
-$version = (Select-String -Path internal\server\*.go -Pattern 'const Version = "([^"]+)"').Matches[0].Groups[1].Value
+$version = $Version
+if (-not $version) { $version = (Select-String -Path internal\server\server.go -Pattern 'var Version = "([^"]+)"').Matches[0].Groups[1].Value }
+$ld = "-s -w -X pliego/internal/server.Version=$version"
 Write-Host "Pliego $version"
 
-go build -o bin\pliego.exe ./cmd/pliego
+go build -trimpath -ldflags "$ld" -o bin\pliego.exe ./cmd/pliego
 if ($LASTEXITCODE) { exit 1 }
-go build -ldflags "-H=windowsgui -X main.windowDefault=1" -o bin\pliego-desktop.exe ./cmd/pliego
+go build -trimpath -ldflags "$ld -H=windowsgui -X main.windowDefault=1" -o bin\pliego-desktop.exe ./cmd/pliego
 if ($LASTEXITCODE) { exit 1 }
 
 if (-not $Makensis) {

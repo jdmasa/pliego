@@ -177,6 +177,7 @@ check('cssColor opaque', cssColor('#102030ff') === 'rgb(16,32,48)');
   try { await (await import('./backgrounds-test.js')).run(check); } catch (e) { check('background checks', false, e.stack || e.message); }
   try { await (await import('./masks-test.js')).run(check); } catch (e) { check('mask checks', false, e.stack || e.message); }
   try { await (await import('./overlays-test.js')).run(check); } catch (e) { check('frame overlay checks', false, e.stack || e.message); }
+try { await (await import('./update-test.js')).run(check); } catch (e) { check('update banner checks', false, e.stack || e.message); }
   try { await (await import('./photos-order-test.js')).run(check); } catch (e) { check('photos order checks', false, e.stack || e.message); }
   try { await (await import('./photo-adjust-test.js')).run(check); } catch (e) { check('photo adjustment checks', false, e.stack || e.message); }
   const s = document.getElementById('summary');

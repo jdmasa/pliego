@@ -6,7 +6,7 @@ What is done is in the [README](../README.md#status). This is what comes next, r
 
 **Status:** the window is done (`pliego-desktop.exe`, see [desktop.md](desktop.md)), built with a plain WebView2
 window over the local server (option B below) rather than Wails. The app icon and a per-user NSIS installer are
-done too. Still to do: GitHub Actions releases, a version check, signing.
+done too, as are GitHub Actions (CI and releases on `vX.Y.Z` tags) and the new-release check. Still to do: signing.
 
 Today Pliego works like this:
 

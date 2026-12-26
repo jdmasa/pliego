@@ -82,6 +82,10 @@ export const api = {
   app: () => getJSON('/api/app'),
   /** GET /api/projects */
   projects: () => getJSON('/api/projects'),
+  /** GET /api/update[?force=1] → {enabled, current, latest, newer, url, name, error?} (docs/desktop.md, "Updates"). */
+  update: (force = false) => getJSON(`/api/update${force ? '?force=1' : ''}`),
+  /** POST /api/update/open: the server opens the release page in the default browser. */
+  openUpdate: () => getJSON('/api/update/open', { method: 'POST', headers: { 'X-Pliego-Request': 'update' } }),
   /** GET /api/book-formats → {formats, limits} ("New photobook" dialog, web/js/ui/new-book.js). */
   bookFormats: () => getJSON('/api/book-formats'),
   /** POST /api/projects {title, format, pages, width?, height?} → {project, title, format, pages}. */

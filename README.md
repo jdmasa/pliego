@@ -59,8 +59,9 @@ Windows app, without losing a single photo.
 
 ## Getting started
 
-1. Run the installer `Pliego-Setup-<version>.exe` (no administrator rights needed; build it with
-   `build\windows\build.ps1`), then start **Pliego** from the Start menu. Or build it (see below) and
+1. Download `Pliego-Setup-<version>.exe` from [Releases](https://github.com/jdmasa/pliego/releases) and run it
+   (no administrator rights needed; Windows may warn that it is not signed: *More info* → *Run anyway*), then
+   start **Pliego** from the Start menu. Pliego tells you when a new version is out. Or build it (see below) and
    double-click `pliego-desktop.exe`. Pliego opens in its
    own window (Windows, using the Microsoft Edge WebView2 Runtime that comes with Windows 10 and 11). Closing
    the window saves your changes and stops Pliego. `pliego.exe` is the same program in a browser tab, with a

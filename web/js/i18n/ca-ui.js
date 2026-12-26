@@ -1,4 +1,10 @@
 export default {
+"Pliego {latest} is available (you have {current}).": "Ja tens disponible Pliego {latest} (ara tens la {current}).",
+"Download": "Baixa-la",
+"Not now": "Ara no",
+"Pliego could not look for a new version.": "Pliego no ha pogut mirar si hi ha una versió nova.",
+"You have the latest version of Pliego ({current}).": "Ja tens l'última versió de Pliego ({current}).",
+"Check for a new version": "Mira si hi ha una versió nova",
 "Spread canvas": "Llenç de la doble pàgina",
 "Reading the book": "S'està llegint el llibre",
 "Copying the original photos": "S'estan copiant les fotos originals",

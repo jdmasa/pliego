@@ -62,6 +62,8 @@ Options:
   --window              open Pliego in its own window (WebView2, Windows) instead
                         of the browser; the default of pliego-desktop.exe
   --browser             open the browser even in pliego-desktop.exe
+  --no-update-check     never ask GitHub whether a new version exists (desktop
+                        mode asks at most every 12 hours; also PLIEGO_NO_UPDATE_CHECK=1)
   --server              server mode (binds 0.0.0.0:8080 unless --listen)
   --token-file FILE     server mode: require this token (cookie via /?t=TOKEN,
                         or "Authorization: Bearer TOKEN")
@@ -225,6 +227,7 @@ type serveOpts struct {
 	library                         string // --library (user library folder)
 	noBrowser, server, insecure     bool
 	window, browser                 bool // --window (desktop window), --browser (a browser tab)
+	noUpdateCheck                   bool // --no-update-check (also PLIEGO_NO_UPDATE_CHECK=1)
 	maxUploadMB                     int64
 	maxImageMB                      int64 // --max-image-upload (editor photo uploads)
 }
@@ -242,6 +245,7 @@ func parseServe(name string, args []string, stderr io.Writer) (serveOpts, []stri
 	fl.BoolVar(&o.noBrowser, "no-browser", false, "do not open the browser")
 	fl.BoolVar(&o.window, "window", false, "open a desktop window instead of the browser")
 	fl.BoolVar(&o.browser, "browser", false, "open the browser even in the desktop app")
+	fl.BoolVar(&o.noUpdateCheck, "no-update-check", false, "never ask GitHub for a new version")
 	fl.BoolVar(&o.server, "server", false, "server mode")
 	fl.BoolVar(&o.insecure, "insecure-no-auth", false, "allow server mode without a token")
 	fl.Int64Var(&o.maxUploadMB, "max-upload", server.DefaultMaxUpload>>20, "largest .PhA upload in MB")
@@ -419,6 +423,7 @@ func runServe(cmd string, args []string, stdout, stderr io.Writer) int {
 	cfg.MaxUpload = o.maxUploadMB << 20     // FotoLibro .PhA uploads (web import)
 	cfg.MaxImageUpload = o.maxImageMB << 20 // editor photo uploads
 	cfg.LibraryDir = o.library              // saved layouts (--library, $PLIEGO_LIBRARY)
+	cfg.UpdateCheck = mode == server.ModeDesktop && !o.noUpdateCheck && os.Getenv("PLIEGO_NO_UPDATE_CHECK") != "1"
 	go server.CleanupUploads()
 	if mode == server.ModeDesktop {
 		cfg.AllowedHosts = []string{fmt.Sprintf("127.0.0.1:%d", port), fmt.Sprintf("localhost:%d", port)}

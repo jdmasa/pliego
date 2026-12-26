@@ -19,6 +19,7 @@ import (
 	"pliego/internal/library"
 	"pliego/internal/model"
 	"pliego/internal/project"
+	"pliego/internal/update"
 )
 
 // Modes.
@@ -27,8 +28,9 @@ const (
 	ModeServer  = "server"
 )
 
-// Version is the application version reported by /api/app.
-const Version = "0.1.0"
+// Version is the application version reported by /api/app. Release builds set it from the git tag:
+// -ldflags "-X pliego/internal/server.Version=1.2.3" (build/windows/build.ps1, .github/workflows/release.yml).
+var Version = "0.1.0"
 
 // Config configures the HTTP handler.
 type Config struct {
@@ -53,6 +55,10 @@ type Config struct {
 	// LibraryDir is the user library folder (layouts; docs/layouts.md). "" = library.Resolve("")
 	// ($PLIEGO_LIBRARY, else <user config dir>/pliego/library).
 	LibraryDir string
+	// UpdateCheck lets the UI ask GitHub for a newer release (update.go; desktop mode only).
+	UpdateCheck bool
+	// UpdateAPI replaces the GitHub releases URL (tests).
+	UpdateAPI string
 }
 
 // Server is the HTTP handler.
@@ -65,6 +71,7 @@ type Server struct {
 	edit    *edit.Manager   // editor write API (edit.go)
 	lp      *lpState        // LibrePhotos photos (librephotos.go)
 	lib     *library.Store  // user library: layouts (library.go)
+	updates *update.Checker // new-release check (update.go); nil = off
 }
 
 // CookieName is the session cookie.
@@ -84,6 +91,7 @@ func New(cfg Config) *Server {
 	s.routesEdit(m)        // editor write API (edit.go)
 	s.routesLibrePhotos(m) // photos from LibrePhotos (librephotos.go)
 	s.routesNewBook(m)     // "New photobook" (newbook.go)
+	s.routesUpdate(m)      // new-release check (update.go)
 	// FotoLibro import (imports.go).
 	m.HandleFunc("GET /api/imports/check", s.api(s.handleImportCheck))
 	m.HandleFunc("POST /api/imports", s.api(s.handleImportUpload))

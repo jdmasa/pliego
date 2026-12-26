@@ -9,6 +9,7 @@ import { openNewBookDialog } from './new-book.js';
 import { watchFileDrag } from './drag-watch.js';
 import { openExportDialog } from '../export/export-dialog.js';
 import { deleteBook } from './delete-book.js';
+import { updateBanner } from './update-banner.js';
 import { t, tn, getLang, setLang, LANGS } from '../i18n.js';
 
 const q = queue(2);
@@ -36,11 +37,17 @@ export async function showProjects(root, app) {
       icon('i-import'), t('Import from FotoLibro (.PhA)…')),
     h('button', { class: 'btn primary', type: 'button', id: 'new-btn', onclick: startNew }, icon('i-plus'), t('New photobook')),
     langSwitch(),
-    app ? h('span', { class: 'version' }, t('v{version} · format {format}', { version: String(app.version), format: String(app.format) })) : null);
+    app ? h(app.update?.enabled ? 'button' : 'span', {
+      class: 'version', type: app.update?.enabled ? 'button' : null,
+      title: app.update?.enabled ? t('Check for a new version') : null,
+      onclick: app.update?.enabled ? () => banner.check(true) : null,
+    }, t('v{version} · format {format}', { version: String(app.version), format: String(app.format) })) : null);
+  const banner = updateBanner(app);
   const body = h('main', { class: 'projects-main' }, h('div', { class: 'loading-screen' }, h('div', { class: 'spinner' }), t('Loading projects…')));
   const dropHint = h('div', { class: 'drop-overlay', 'aria-hidden': 'true' },
     h('div', { class: 'drop-overlay-card' }, icon('i-import', 'big'), h('strong', null, t('Drop the FotoLibro book (.PhA) to import it'))));
-  const screen = h('div', { class: 'projects-screen' }, header, body, dropHint);
+  const screen = h('div', { class: 'projects-screen' }, header, banner.el, body, dropHint);
+  banner.check(false);
   watchFileDrag(screen, {
     onChange: (on) => screen.classList.toggle('dragging', on),
     onDrop: (files) => startImport(files.find((f) => isPhAName(f.name)) || files[0] || null),
