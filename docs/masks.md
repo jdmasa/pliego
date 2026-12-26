@@ -105,7 +105,9 @@ The **Frames** group at the top of the **Masks and frames** tab puts a print-lik
 - Frames and masks combine (the mask cuts the photo, the card is drawn on top).
 - An overlay from an imported FotoLibro book is replaced only when you choose a frame. **No frame** leaves it.
 - Each change is one undo step. Click a frame with photo frames selected, or drag it onto a frame.
-- **Layouts:** layouts drop overlays (they never refer to a file of a book).
+- **Layouts:** a layout keeps a built-in frame by id (`frame: builtin:polaroid-cream`); applying it redraws the
+  card for the new frame's shape and stores the file before the change. Imported overlays are dropped (a layout
+  never refers to a file of a book).
 - **Resizing:** resizing stretches the card until the frame is chosen again.
 - **Code:**
   - `web/js/editor/overlays.js`: catalogue, drawing, `frameChange`;
@@ -127,7 +129,8 @@ A photo can carry a `caption` (format §5.2): text printed on its frame, typical
 - Choosing another frame keeps the text, font, size and alignment, moves the box to the new card's strip, and
   changes the ink only if it was still the default. **No frame** removes the caption with the card (undo brings
   it back).
-- **Layouts:** layouts don't keep captions.
+- **Layouts:** a layout keeps the caption's style with its frame (`caption: {font, size, color, align}`, size
+  scaled like font sizes) but never the text: applying it gives an empty caption in that style.
 - **Code:**
   - `captionElement` in `web/js/render/renderer.js` turns the caption into a text element in the photo's
     space;

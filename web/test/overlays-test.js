@@ -5,6 +5,7 @@ import {
   overlaySize, overlayPath, builtinFrameOf, frameWindow, withFrame, frameChange, neededOverlays, renderFrame, framePreview, captionBox,
 } from '../js/editor/overlays.js';
 import { captionElement } from '../js/render/renderer.js';
+import { extractLayout, applyLayout } from '../js/editor/layouts.js';
 
 export async function run(check) {
   check('frames: overlay size keeps the aspect, longest side 2048', overlaySize(150, 100).join() === '2048,1368' && overlaySize(80, 120).join() === '1368,2048');
@@ -46,6 +47,28 @@ export async function run(check) {
     && ce.text[0].runs[0].text === 'Menorca 2024' && ce.text[0].style.font === 'Georgia' && ce.valign === 'middle', JSON.stringify(ce && [ce.x, ce.y, ce.w, ce.h]));
   check('captions: two lines become two paragraphs; empty text draws nothing',
     captionElement(null, { ...typed, caption: { ...typed.caption, text: 'a\nb' } }).text.length === 2 && captionElement(null, on) === null);
+
+  // Layouts keep a built-in frame by id and its caption style, never the text (docs/layouts.md)
+  {
+    const PAGES = { type: 'pages', trim: [402, 147], bleed: 3, bleed_box: [-3, -3, 408, 153], folds: [201],
+      pages: [{ role: 'inner', rect: [0, 0, 201, 147] }, { role: 'inner', rect: [201, 0, 201, 147] }] };
+    const a = { ...typed, id: 'e1', x: 10, y: 10, rotation: 0, caption: { ...typed.caption, font: 'Ink Free', size: 20, align: 'left' } };
+    const b = { ...el, id: 'e2', x: 220, y: 10, overlay: 'assets/overlays/frame-gold.png' };
+    const l = extractLayout({ elements: [a, b], info: PAGES, rect: [0, 0, 402, 147], kind: 'double', name: 'P' });
+    const [i1, i2] = l.items;
+    check('layouts: a built-in frame is kept by id with the caption style, no text', i1.frame === 'builtin:polaroid' && i1.caption.font === 'Ink Free'
+      && i1.caption.size === 20 && i1.caption.align === 'left' && i1.caption.color === '#aa0000ff' && !('text' in i1.caption), JSON.stringify(i1));
+    check('layouts: an imported overlay file is not kept', !('frame' in i2) && !('caption' in i2));
+    const BIG = { ...PAGES, trim: [804, 294], pages: [{ role: 'inner', rect: [0, 0, 402, 294] }, { role: 'inner', rect: [402, 0, 402, 294] }], folds: [402] };
+    const r = applyLayout(l, { elements: [], info: BIG, rect: [0, 0, 804, 294], defaults: {} });
+    const n1 = r.list[0];
+    check('layouts: applying redraws the frame for the new shape with an empty caption in the saved style',
+      n1.overlay === overlayPath('polaroid', n1.w, n1.h) && n1.caption.text === '' && n1.caption.font === 'Ink Free' && n1.caption.size === 40
+      && n1.caption.align === 'left' && n1.caption.box.join() === captionBox('polaroid', n1.w, n1.h).join(), JSON.stringify(n1.caption));
+    check('layouts: the overlay file is listed for storing', neededOverlays(r.list).length === 1);
+    const unknown = applyLayout({ ...l, items: [{ ...i1, frame: 'builtin:nope' }] }, { elements: [], info: PAGES, rect: [0, 0, 402, 147], defaults: {} });
+    check('layouts: an unknown frame id is ignored', unknown.list[0].overlay === null && !unknown.list[0].caption);
+  }
 
   const prev = framePreview('polaroid-black', 108, 72);
   check('frames: the tab preview is a page canvas (it can be styled and shown)', prev instanceof HTMLCanvasElement && !!prev.style && prev.width === 108);

@@ -12,6 +12,7 @@ import { elementOrigin } from '../model/geometry.js';
 import { centre, roundEl, reanchor } from './transform.js';
 import { r3, r4 } from './units.js';
 import { builtinOf, maskPath, maskInfo } from './masks.js';
+import { builtinFrameOf, frameInfo, withFrame } from './overlays.js';
 import { t } from '../i18n.js';
 
 export const PLACEHOLDER = t('Your text');
@@ -132,7 +133,7 @@ function textStyleOf(el) {
  * The layout of the photo frames and text boxes inside `rect`: positions as fractions, style, nothing else.
  * Never copied: photo paths, text content, cliparts / shapes / overlays and masks from files of the book, names,
  * ids, the page background. Hidden items are skipped. A built-in mask is kept by id (`mask: builtin:<id>`,
- * docs/masks.md).
+ * docs/masks.md); so is a built-in frame (`frame: builtin:<id>`) with its caption's style, never its text.
  * @param {{elements:any[], info:any, rect:number[], kind:string, name:string}} o
  */
 export function extractLayout({ elements, info, rect, kind, name }) {
@@ -158,6 +159,18 @@ export function extractLayout({ elements, info, rect, kind, name }) {
       if (colour(e.fill)) it.fill = e.fill;
       const mk = builtinOf(e.mask);
       if (mk) { it.mask = `builtin:${mk}`; if (e.mask_invert) it.mask_invert = true; }
+      const fr = builtinFrameOf(e.overlay);
+      if (fr) {
+        it.frame = `builtin:${fr}`;
+        const c = e.caption;
+        if (c && typeof c === 'object') {
+          const cap = { size: Math.max(1, Math.min(400, r3(num(c.size, 10)))) };
+          if (typeof c.font === 'string' && c.font && c.font.length <= 100) cap.font = c.font;
+          if (colour(c.color)) cap.color = c.color;
+          if (['left', 'right'].includes(c.align)) cap.align = c.align;
+          it.caption = cap;
+        }
+      }
     } else {
       it.text = textStyleOf(e);
     }
@@ -211,6 +224,24 @@ function buildElement(item, rect, hs, defaults, id, info) {
   if (item.type === 'photo' && typeof item.mask === 'string' && item.mask.startsWith('builtin:')) {
     const mk = item.mask.slice(8);
     if (maskInfo(mk)) { out.mask = maskPath(mk, out.w, out.h); out.mask_invert = !!item.mask_invert; }
+  }
+  // A built-in frame is redrawn for the new frame's shape (the caller stores it, ensureOverlays); its caption
+  // keeps the layout's style and starts empty.
+  if (item.type === 'photo' && typeof item.frame === 'string' && item.frame.startsWith('builtin:') && frameInfo(item.frame.slice(8))) {
+    const shadow = out.shadow;
+    let f = withFrame(out, item.frame.slice(8));
+    if (!item.shadow) f = { ...f, shadow }; // the layout's shadow (or none) wins over the frame's default one
+    const c = item.caption;
+    if (c && typeof c === 'object') {
+      f.caption = {
+        ...f.caption, text: '',
+        size: Math.max(1, Math.round(num(c.size, f.caption.size) * hs * 2) / 2),
+        ...(typeof c.font === 'string' && c.font ? { font: c.font } : {}),
+        ...(colour(c.color) ? { color: c.color } : {}),
+        align: ['left', 'right'].includes(c.align) ? c.align : 'center',
+      };
+    }
+    return f;
   }
   return out;
 }

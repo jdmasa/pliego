@@ -8,7 +8,7 @@ import { h, s, icon } from '../util/dom.js';
 import { api, ApiError } from '../api.js';
 import { ask, toast } from './dialogs.js';
 import { pageAt } from './transform.js';
-import { ensureMasks } from './drawer-masks.js';
+import { ensureMasks, ensureOverlays } from './drawer-masks.js';
 import { t, tn } from '../i18n.js';
 import {
   KIND_LABELS, LAYOUT_MIME, saveAreas, applyArea, kindsFor, extractLayout, applyLayout,
@@ -333,6 +333,7 @@ export class LayoutsTab {
     }
     // Built-in masks of the layout: store their files in the book first (docs/masks.md).
     if (!(await ensureMasks(ed, res.list.slice(-layout.items.length))) || !ed.canEdit()) return;
+    if (!(await ensureOverlays(ed, res.list.slice(-layout.items.length))) || !ed.canEdit()) return;
     // Elements may have changed while the question was open: build again from the current list.
     const fresh = applyLayout(layout, { elements: ed.elements(), info: ed.doc().info, rect, defaults: ed.project.book?.defaults || {} });
     const selBefore = ed.selection.ids.slice();

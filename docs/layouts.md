@@ -21,9 +21,9 @@ they are and how they look. Save one from any page of a book, then put it on ano
 | kept | not kept |
 |---|---|
 | photo frames and text boxes: position, size, rotation, order (z), opacity, locked | photos (`src`), crop, adjustments |
-| border, shadow, photo `fit` and `fill` colour, **built-in masks** (by id, see below) | the original text (a text box gets the placeholder “Your text”) |
+| border, shadow, photo `fit` and `fill` colour, **built-in masks** and **built-in frames** (polaroids, by id, see below) with the caption's style | the original text (a text box gets the placeholder “Your text”; a caption starts empty) |
 | text style: font, size, colour, bold / italic / underline / strike, highlight, letter spacing, alignment, vertical alignment, line height, padding, box background | cliparts (`image`), shapes, the page background, hidden items |
-| | **masks that are files of the book** (imported FotoLibro masks) and frame overlays: a layout never references a file of a book, so they are dropped (those frames become plain rectangles). Copying such files into the library is not done |
+| | **masks and overlays that are files of the book** (imported from FotoLibro): a layout never references a file of a book, so they are dropped (those frames become plain rectangles). Copying such files into the library is not done |
 
 Only photo frames and text boxes inside the saved area are looked at (an item belongs to the area that holds its
 centre; the bleed counts as inside). Element names, ids and `x-` keys are not saved.
@@ -52,7 +52,9 @@ items:                    # first = bottom
 ```
 
 Optional item keys: `rotation` (deg), `opacity`, `locked`, `border {width, color}` (mm), `shadow {x, y, blur, color}` (mm),
-photo `fill`, photo `mask: builtin:<id>` and `mask_invert` (a built-in mask, [masks.md](masks.md)); text `italic underline strike highlight letter_spacing line_height background`; an empty `font` means the
+photo `fill`, photo `mask: builtin:<id>` and `mask_invert` (a built-in mask, [masks.md](masks.md)), photo
+`frame: builtin:<id>` (a built-in frame) with `caption: {font, size, color, align}` (size in pt for `designed_for`; no
+text; dropped without a frame); text `italic underline strike highlight letter_spacing line_height background`; an empty `font` means the
 book's default font. Limits: name 60 characters, 40 items, 64 KB, 500 layouts, colours `#rrggbb[aa]`, fractions −0.5…1.5.
 
 `kind` says what the area is: **double** = the whole trim of a double page, **single** = one page (a page of a double
@@ -76,6 +78,8 @@ The back cover and spine are not part of a cover layout because the spine width 
    the Photos tab (a message says how many). Frames without a photo stay empty.
 4b. **Masks**: a `builtin:<id>` mask becomes `assets/masks/pliego-<id>-<W>x<H>.png` for the new frame's shape; the
    files are stored in the book (`POST …/masks`) before the change is made. Unknown ids are ignored.
+4c. **Frames**: a `builtin:<id>` frame becomes `assets/overlays/pliego-<id>-<W>x<H>.png` for the new shape (stored with
+   `POST …/overlays` first), with an empty caption on the card's strip in the saved style. Unknown ids are ignored.
 5. The result is one `ElementsChange` (`diffChange`), so Undo restores everything.
 
 On a wrap cover the new items get `on: front` (the editor's usual re-anchoring).
@@ -111,7 +115,7 @@ sanitising, traversal, validation, collisions, limits, unreadable files) and `in
 
 ## Known gaps
 
-- Masks that are files of the book and frame overlays are dropped (see above); built-in masks are kept.
+- Masks and overlays that are files of the book are dropped (see above); built-in masks and frames are kept.
 - The Cliparts tab is still “coming later”.
 - There is no mock for `/api/library/…` in `web/dev/mock-api.js`: with `?mock` the Layouts tab shows an error message.
 - Layout names cannot be duplicated; there is no folder structure or export/import of layouts besides copying the YAML files.

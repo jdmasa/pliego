@@ -164,6 +164,20 @@ func TestValidation(t *testing.T) {
 		"mask traversal": func(l *Layout) { l.Items[0].Mask = "builtin:../x" },
 		"mask upper":     func(l *Layout) { l.Items[0].Mask = "builtin:Heart" },
 		"text mask":      func(l *Layout) { l.Items[1].Mask = "builtin:heart" },
+		"frame path":     func(l *Layout) { l.Items[0].Frame = "assets/overlays/x.png" },
+		"text frame":     func(l *Layout) { l.Items[1].Frame = "builtin:polaroid" },
+		"caption size": func(l *Layout) {
+			l.Items[0].Frame = "builtin:polaroid"
+			l.Items[0].Caption = &Caption{Size: 0}
+		},
+		"caption align": func(l *Layout) {
+			l.Items[0].Frame = "builtin:polaroid"
+			l.Items[0].Caption = &Caption{Size: 10, Align: "justify"}
+		},
+		"caption colour": func(l *Layout) {
+			l.Items[0].Frame = "builtin:polaroid"
+			l.Items[0].Caption = &Caption{Size: 10, Color: "ink"}
+		},
 	}
 	s := Open(t.TempDir())
 	for name, mut := range bad {
@@ -180,6 +194,19 @@ func TestValidation(t *testing.T) {
 	l.Items[0].X = -0.01
 	if got, err := s.Create(l); err != nil || got.Name != "Tabhere" {
 		t.Fatalf("%v %v", got, err)
+	}
+	// A frame keeps its caption style; a caption without a frame is dropped.
+	l = sample("Frames")
+	l.Items[0].Frame = "builtin:polaroid-cream"
+	l.Items[0].Caption = &Caption{Font: "Ink Free", Size: 14, Color: "#333333ff", Align: "left"}
+	got, err := s.Create(l)
+	if err != nil || got.Items[0].Frame != "builtin:polaroid-cream" || got.Items[0].Caption == nil || got.Items[0].Caption.Font != "Ink Free" {
+		t.Fatalf("%+v %v", got, err)
+	}
+	l = sample("Loose caption")
+	l.Items[0].Caption = &Caption{Size: 14}
+	if got, err := s.Create(l); err != nil || got.Items[0].Caption != nil {
+		t.Fatalf("%+v %v", got, err)
 	}
 }
 

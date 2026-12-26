@@ -75,7 +75,17 @@ type Item struct {
 	Fill       string   `json:"fill,omitempty" yaml:"fill,omitempty"`               // photo: colour behind the picture
 	Mask       string   `json:"mask,omitempty" yaml:"mask,omitempty"`               // photo: a built-in mask, "builtin:<id>" (docs/masks.md)
 	MaskInvert bool     `json:"mask_invert,omitempty" yaml:"mask_invert,omitempty"` // photo: invert the mask
+	Frame      string   `json:"frame,omitempty" yaml:"frame,omitempty"`             // photo: a built-in frame, "builtin:<id>" (docs/masks.md)
+	Caption    *Caption `json:"caption,omitempty" yaml:"caption,omitempty"`         // photo with a frame: the caption's style, no text
 	Text       *Text    `json:"text,omitempty" yaml:"text,omitempty"`
+}
+
+// Caption is the style of a frame's caption; the text is never kept.
+type Caption struct {
+	Font  string  `json:"font,omitempty" yaml:"font,omitempty"` // "" = the default caption font
+	Size  float64 `json:"size" yaml:"size"`                     // pt, for DesignedFor.Height
+	Color string  `json:"color,omitempty" yaml:"color,omitempty"`
+	Align string  `json:"align,omitempty" yaml:"align,omitempty"` // left | center | right ("" = center)
 }
 
 // Border is a ring inside the box edge (mm).
@@ -223,6 +233,9 @@ func (it *Item) validate() error {
 	if it.Type == "text" && (it.Mask != "" || it.MaskInvert) {
 		return invalid("mask", "a text box has no mask.")
 	}
+	if it.Type == "text" && (it.Frame != "" || it.Caption != nil) {
+		return invalid("frame", "a text box has no frame.")
+	}
 	if !inRange(it.X, -0.5, 1.5) || !inRange(it.Y, -0.5, 1.5) || !inRange(it.W, 0.001, 2) || !inRange(it.H, 0.001, 2) {
 		return invalid("geometry", "x, y, w, h must be fractions of the page (-0.5 to 1.5, w and h above 0).")
 	}
@@ -260,6 +273,30 @@ func (it *Item) validate() error {
 		}
 		if it.MaskInvert && it.Mask == "" {
 			it.MaskInvert = false
+		}
+		if it.Frame != "" && !maskRe.MatchString(it.Frame) {
+			return invalid("frame", "frame must be a built-in frame like builtin:polaroid.")
+		}
+		if it.Frame == "" {
+			it.Caption = nil // the caption lives on the frame
+		}
+		if c := it.Caption; c != nil {
+			if f, ok := cleanText(c.Font, 100); !ok {
+				return invalid("caption", "font name is too long.")
+			} else {
+				c.Font = f
+			}
+			if !inRange(c.Size, 1, 400) {
+				return invalid("caption", "caption size must be 1 to 400 pt.")
+			}
+			if err := checkColor("caption.color", c.Color, true); err != nil {
+				return err
+			}
+			switch c.Align {
+			case "", "left", "center", "right":
+			default:
+				return invalid("caption", "caption align must be left, center or right.")
+			}
 		}
 		return checkColor("fill", it.Fill, true)
 	}
