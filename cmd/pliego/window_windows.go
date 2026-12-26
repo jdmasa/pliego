@@ -114,6 +114,7 @@ func openWindow(url string) error {
 		AutoFocus: true,
 		WindowOptions: webview2.WindowOptions{
 			Title: windowTitle, Width: 1440, Height: 900, Center: true,
+			IconId: 1, // the app icon in the exe's resources (winres/winres.json, RT_GROUP_ICON #1)
 		},
 	})
 	if w == nil {

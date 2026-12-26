@@ -23,6 +23,7 @@ Non-technical family users on Windows who make a few photobooks a year and order
 ```sh
 go build -o bin/pliego.exe ./cmd/pliego     # Go 1.25, stdlib + yaml.v3 + x/image + go-webview2; no Node/npm
 go build -ldflags "-H=windowsgui -X main.windowDefault=1" -o bin/pliego-desktop.exe ./cmd/pliego   # desktop window build (docs/desktop.md)
+powershell -File build/windows/build.ps1 [-Makensis PATH]   # both builds + the NSIS installer in dist/
 go vet ./... && go test ./...               # unit + API tests (no -race needed; works without a C compiler)
 gofmt -l .                                  # must print nothing
 go run ./internal/devtools/webtest          # browser checks in headless Edge/Chrome (web/test/*.js)

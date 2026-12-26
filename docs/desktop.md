@@ -59,10 +59,41 @@ attach a CDP client to port 9333. The check used for this feature: the start pag
 window, a second start exits, an edit made just before closing is saved, the process ends and the book lock is
 released.
 
+## Icon and version information
+
+- The icon is the favicon's open book (`web/img/favicon.svg`), rendered at 16–256 px into
+  `build/windows/icon.ico` (PNG entries) and `build/windows/icon.png` (512 px).
+- `cmd/pliego/winres/winres.json` describes the resources: the icon (group `#1`, also the window icon:
+  `IconId: 1`), version information and a manifest (per-monitor DPI v2, long paths, common controls v6).
+- [go-winres](https://github.com/tc-hib/go-winres) turns it into `cmd/pliego/rsrc_windows_{amd64,arm64}.syso`,
+  which are committed, so a plain `go build` includes them. After changing the icon or the version:
+  `cd cmd/pliego && go run github.com/tc-hib/go-winres@v0.3.3 make --arch amd64,arm64`. Keep the version there
+  in step with `server.Version`.
+
+## Installer
+
+`build/windows/installer.nsi` (NSIS 3, Modern UI) makes `dist/Pliego-Setup-<version>.exe`.
+`build/windows/build.ps1` builds both programs and the installer (`-Makensis PATH` when NSIS is not on the PATH;
+the portable NSIS zip works).
+
+- **Per user, no administrator rights:** installs `Pliego.exe` (the window build) and `LICENSE.txt` to
+  `%LOCALAPPDATA%\Programs\Pliego`, a Start-menu shortcut, an optional desktop shortcut (on by default) and an
+  entry in Settings › Apps (`HKCU\…\Uninstall\Pliego`).
+- English, Catalan or Spanish, following the Windows language.
+- Refuses to install or uninstall while Pliego is open (it checks the window's mutex) and asks the user to close
+  it; silent runs (`/S`) stop with exit code 2.
+- Checks for the WebView2 Runtime (registry) and offers its download page when it is missing.
+- **Uninstalling keeps the books** (the projects folder, `%USERPROFILE%\Pliego` by default) and the user library
+  and WebView2 profile (`%AppData%\pliego`).
+- Silent use: `Pliego-Setup-<v>.exe /S [/D=FOLDER]`, `Uninstall.exe /S`.
+- Tested 2026-12-26: silent install to a scratch folder (files, shortcuts, Apps entry), the installed program
+  passed the window check, the installer stopped while Pliego was open, and the uninstall removed everything it
+  added and kept the books.
+
 ## Not done yet
 
-- An application icon and version information (a `.syso` resource, for example with go-winres).
-- The installer (NSIS: Start-menu entry, WebView2 bootstrapper when missing), GitHub Actions releases, and a
-  version check.
+- GitHub Actions releases (tests, the two builds, the installer on a `v*` tag) and a version check.
+- The installed app still uses `%USERPROFILE%\Pliego` as its books folder; the roadmap suggested
+  `Documents\Pliego`.
 - Code signing (SmartScreen warns about unsigned programs).
 - Links that open a new window (`target=_blank`) open a plain WebView2 popup, not the default browser.

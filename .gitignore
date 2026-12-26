@@ -16,3 +16,4 @@ crosscheck_test.go
 __pycache__/
 .vscode/
 .idea/
+/dist/
