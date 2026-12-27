@@ -60,7 +60,8 @@ Windows app, without losing a single photo.
 ## Getting started
 
 1. Download `Pliego-Setup-<version>.exe` from [Releases](https://github.com/jdmasa/pliego/releases) and run it
-   (no administrator rights needed; Windows may warn that it is not signed: *More info* → *Run anyway*), then
+   (no administrator rights needed; Windows may warn that it is not signed: *More info* → *Run anyway*, see
+   [below](#windows-protected-your-pc)), then
    start **Pliego** from the Start menu. Pliego tells you when a new version is out. Or build it (see below) and
    double-click `pliego-desktop.exe`. Pliego opens in its
    own window (Windows, using the Microsoft Edge WebView2 Runtime that comes with Windows 10 and 11). Closing
@@ -78,6 +79,25 @@ Books are kept in a projects folder:
 - or any folder you choose with `--root`.
 
 Only one browser window can change a book at a time; a second one shows it read-only.
+
+### "Windows protected your PC"?
+
+When you run the installer, Windows may show a blue window saying it protected your PC. This is expected:
+Pliego is free and not yet *signed* (a paid certificate that tells Windows who made the program), and it is
+still new, so Windows does not know it yet. Click **More info**, then **Run anyway**. You only need to do this
+once per version. Every release is built automatically by GitHub from the public source code, and
+`SHA256SUMS.txt` on the release page lets you check that your download is the published file.
+
+**Català.** En executar l'instal·lador, és possible que el Windows mostri una finestra blava que diu que ha
+protegit l'ordinador. És normal: Pliego és gratuït, encara no està *signat* (un certificat de pagament que diu
+al Windows qui ha fet el programa) i és nou, així que el Windows encara no el coneix. Fes clic a l'enllaç
+d'informació (*More info*) i després al botó per executar-lo igualment (*Run anyway*). Només cal fer-ho un cop
+per versió.
+
+**Español.** Al ejecutar el instalador, es posible que Windows muestre una ventana azul que dice «Windows
+protegió su PC». Es normal: Pliego es gratuito, todavía no está *firmado* (un certificado de pago que le dice
+a Windows quién ha hecho el programa) y es nuevo, así que Windows aún no lo conoce. Haz clic en **Más
+información** y después en **Ejecutar de todas formas**. Solo hay que hacerlo una vez por versión.
 
 ### On a server
 
