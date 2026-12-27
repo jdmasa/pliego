@@ -91,6 +91,7 @@ var editEndpoints = []struct{ method, path string }{
 	{"POST", "/api/projects/imported/files/copy"},
 	{"POST", "/api/projects/imported/masks?name=pliego-heart-64x32.png"},
 	{"POST", "/api/projects/imported/overlays?name=pliego-polaroid-64x32.png"},
+	{"POST", "/api/projects/imported/fonts/fetch"},
 }
 
 func TestEditAuthAndCSRF(t *testing.T) {

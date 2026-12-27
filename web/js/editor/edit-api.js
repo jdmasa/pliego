@@ -91,6 +91,8 @@ export const editApi = {
   storeMask: (pid, name, blob) => call('POST', `${base(pid)}/masks?name=${encodeURIComponent(name)}`, { raw: blob }),
   /** POST …/overlays?name=pliego-<id>-<W>x<H>.png (PNG body) → {path, created}: a built-in frame (polaroid) */
   storeOverlay: (pid, name, blob) => call('POST', `${base(pid)}/overlays?name=${encodeURIComponent(name)}`, { raw: blob }),
+  /** POST …/fonts/fetch {family} → {family, files, added}: download a family from Google Fonts into the book (docs/fonts.md). */
+  fetchFont: (pid, family) => call('POST', `${base(pid)}/fonts/fetch`, { body: { family } }),
   /** GET /api/fonts → {ready, families} */
   fonts: () => get('/api/fonts'),
   /** GET …/fonts?family= → {family, status, substitute, faces} */

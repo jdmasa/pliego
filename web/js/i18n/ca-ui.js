@@ -1,4 +1,9 @@
 export default {
+"Download the font": "Baixa el tipus de lletra",
+"Looks on Google Fonts, then Font Squirrel (free fonts only). Only the font name is sent.": "El busca a Google Fonts i després a Font Squirrel (només tipus de lletra gratuïts). Només s'envia el nom del tipus de lletra.",
+"Downloading…": "S'està baixant…",
+"The font “{family}” is already in the book.": "El tipus de lletra «{family}» ja és al llibre.",
+"The font “{family}” was downloaded from {source} and added to the book.": "S'ha baixat el tipus de lletra «{family}» de {source} i s'ha afegit al llibre.",
 "Pliego {latest} is available (you have {current}).": "Ja tens disponible Pliego {latest} (ara tens la {current}).",
 "Download": "Baixa-la",
 "Not now": "Ara no",

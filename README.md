@@ -130,7 +130,7 @@ go run ./internal/devtools/exportcheck -zip FILE.zip BOOK/exports/FOLDER   # re-
 | Milestone | Contents | Status |
 |---|---|---|
 | M1 | Read-only viewer | done |
-| M2 | `.PhA` importer (web and CLI) | done; downloading missing fonts is still to come |
+| M2 | `.PhA` importer (web and CLI) | done, including downloading missing fonts from Google Fonts ([docs/fonts.md](docs/fonts.md)) |
 | M3 | Editor: saving, editing, photos, pages, rich text, layouts, backgrounds, adjustments, masks, polaroid frames, photo sorting | done |
 | M4 | Print export (TIFF/PNG/JPEG, FotoPrix and Hofmann presets, preflight) | done |
 | i18n | Catalan (default) and English, browser and server | done |

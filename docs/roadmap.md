@@ -69,6 +69,5 @@ app with an NSIS installer.
 
 ## 4. Smaller things
 
-- Font download for imported books whose fonts are missing on this computer.
 - Show the photo's shot date in the Photos tab tooltip.
 - An "Open recent" list on the start screen.

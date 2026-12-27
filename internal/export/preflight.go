@@ -545,7 +545,7 @@ func missingFontMsg(family, substitute string) i18n.Msg {
 		sub = i18n.M("Pliego's standard font")
 	}
 	return i18n.M("The font “%s” is not on this computer. Its text will be printed with %s instead. "+
-		"To use the right font, install “%s” on this computer, then press Check again.", family, sub, family)
+		"To use the right font, download it in the editor's Fonts tab (free fonts from Google Fonts or Font Squirrel) or install “%s” on this computer, then press Check again.", family, sub, family)
 }
 
 // andOf is an andList of plain words (file names).

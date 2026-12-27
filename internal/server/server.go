@@ -59,6 +59,10 @@ type Config struct {
 	UpdateCheck bool
 	// UpdateAPI replaces the GitHub releases URL (tests).
 	UpdateAPI string
+	// GoogleFontsURL replaces https://fonts.googleapis.com/css2 (tests; fontfetch.go).
+	GoogleFontsURL string
+	// FontSquirrelURL replaces https://www.fontsquirrel.com (tests; fontfetch.go).
+	FontSquirrelURL string
 }
 
 // Server is the HTTP handler.

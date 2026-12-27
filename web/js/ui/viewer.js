@@ -192,7 +192,7 @@ export class Viewer {
     }, label)));
     let body;
     if (this.sideTab === 'problems') body = renderProblems(this.project.problems, (pr) => this.pickProblem(pr), (sid) => (this.project.spreads || []).find((s) => s.id === sid)?.label);
-    else if (this.sideTab === 'fonts') body = renderFonts(this.project);
+    else if (this.sideTab === 'fonts') body = renderFonts(this.project, this.editor?.started && this.editor.canEdit() ? (fam) => this.editor.fetchFont(fam) : null);
     else if (this.editor?.started) body = renderProperties(this.editor);
     else body = this.currentDoc ? renderInspector(this.project, this.currentDoc, this.selected) : h('p', { class: 'hint' }, t('Loading…'));
     mount(this.sideBody, body);

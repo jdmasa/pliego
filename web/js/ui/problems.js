@@ -34,8 +34,11 @@ export function countProblems(problems) {
   return c;
 }
 
-/** Fonts used by the project and how each was resolved. */
-export function renderFonts(project) {
+/**
+ * Fonts used by the project and how each was resolved. With `onFetch` (the editor, when the book can be changed), a
+ * missing font gets a "Download the font" button (Google Fonts, then Font Squirrel) (docs/fonts.md); onFetch(family) resolves true on success.
+ */
+export function renderFonts(project, onFetch = null) {
   const fams = project.fonts?.families || [];
   if (!fams.length) return h('p', { class: 'hint' }, t('This project uses no fonts.'));
   const faces = project.fonts?.faces || [];
@@ -49,6 +52,20 @@ export function renderFonts(project) {
           f.status === 'project' ? tn(n, '{n} face from the project fonts/ folder.', '{n} faces from the project fonts/ folder.')
             : f.status === 'fotoprix' ? tn(n, '{n} face from the FotoPrix fonts folder.', '{n} faces from the FotoPrix fonts folder.')
               : tn(n, '{n} face from the system.', '{n} faces from the system.'),
-        f.used_by?.length ? ' ' + tn(f.used_by.length, 'Used by {n} element.', 'Used by {n} elements.') : ''));
+        f.used_by?.length ? ' ' + tn(f.used_by.length, 'Used by {n} element.', 'Used by {n} elements.') : ''),
+      f.status === 'missing' && onFetch ? fetchButton(f.family, onFetch) : null);
   }));
+}
+
+function fetchButton(family, onFetch) {
+  const label = t('Download the font');
+  const b = h('button', {
+    type: 'button', class: 'btn small font-fetch', 'data-family': family, title: t('Looks on Google Fonts, then Font Squirrel (free fonts only). Only the font name is sent.'),
+    onclick: async () => {
+      b.disabled = true; b.textContent = t('Downloading\u2026');
+      const ok = await onFetch(family);
+      if (!ok && b.isConnected) { b.disabled = false; b.textContent = label; }
+    },
+  }, label);
+  return b;
 }

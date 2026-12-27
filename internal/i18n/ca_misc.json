@@ -1,4 +1,9 @@
 {
+  "no font files to store": "no hi ha cap fitxer de tipus de lletra per desar",
+  "%q is not a font file name": "%q no és un nom de fitxer de tipus de lletra",
+  "%s is not a font name the font sites could have": "%s no pot ser el nom d'un tipus de lletra dels llocs de tipus de lletra",
+  "the font %s is not on Google Fonts or Font Squirrel": "el tipus de lletra %s no és ni a Google Fonts ni a Font Squirrel",
+  "the font could not be downloaded: %v": "no s'ha pogut baixar el tipus de lletra: %v",
   "could not reach GitHub to look for a new version": "no s'ha pogut connectar amb GitHub per mirar si hi ha una versió nova",
   "the update check is off": "la comprovació d'actualitzacions està desactivada",
   "no release found": "no s'ha trobat cap versió publicada",

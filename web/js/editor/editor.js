@@ -989,6 +989,29 @@ export class Editor {
     return this.fontsP;
   }
 
+  /**
+   * Download a missing family (Google Fonts, then Font Squirrel) into the book's fonts/ folder (docs/fonts.md), then reload the
+   * project's font list and redraw with the real font. Resolves true when the font is in the book.
+   */
+  async fetchFont(family) {
+    if (!this.canEdit()) { toast(t('This book is read-only in this window.'), 'info'); return false; }
+    try {
+      const r = await editApi.fetchFont(this.pid, family);
+      await this.reloadProject(false);
+      const fam = String(family).toLowerCase();
+      await loadFaces((this.project.fonts?.faces || []).filter((f) => String(f.family).toLowerCase() === fam));
+      invalidateFonts(this.project);
+      this.redraw();
+      this.viewer.renderSide?.();
+      toast(r && r.added === 0 ? t('The font \u201c{family}\u201d is already in the book.', { family })
+        : t('The font \u201c{family}\u201d was downloaded from {source} and added to the book.', { family, source: r?.source || 'Google Fonts' }), 'success');
+      return true;
+    } catch (e) {
+      toast(e?.message || String(e), 'error', 9000);
+      return false;
+    }
+  }
+
   /** Make sure the faces of a family are registered before drawing with it (§11.11). */
   async ensureFamily(family) {
     const fonts = this.project.fonts || (this.project.fonts = { faces: [], families: [] });

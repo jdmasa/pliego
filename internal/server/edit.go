@@ -42,6 +42,7 @@ func (s *Server) routesEdit(m *http.ServeMux) {
 	m.HandleFunc("POST /api/projects/{pid}/overlays", s.api(s.csrf(s.handleOverlayStore)))
 	m.HandleFunc("GET /api/fonts", s.api(s.handleFontList))
 	m.HandleFunc("GET /api/projects/{pid}/fonts", s.api(s.handleFamilyFaces))
+	m.HandleFunc("POST /api/projects/{pid}/fonts/fetch", s.api(s.csrf(s.handleFontFetch))) // fontfetch.go
 }
 
 // editAppInfo is the "edit" member of GET /api/app.
