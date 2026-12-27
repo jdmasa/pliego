@@ -1,6 +1,6 @@
 ; Pliego installer (docs/desktop.md, "Installer"). Per-user: no administrator rights needed.
 ;
-;   makensis /DVERSION=0.1.0 /DEXE=..\..\bin\pliego-desktop.exe /DOUT=..\..\dist build\windows\installer.nsi
+;   makensis /DVERSION=0.2.0 /DEXE=..\..\bin\pliego-desktop.exe /DOUT=..\..\dist build\windows\installer.nsi
 ;
 ; Installs Pliego.exe (the desktop window build) to %LOCALAPPDATA%\Programs\Pliego, adds Start-menu and
 ; desktop shortcuts and an entry in Settings > Apps. Uninstalling never touches the books (the projects

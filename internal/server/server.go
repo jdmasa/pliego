@@ -30,7 +30,7 @@ const (
 
 // Version is the application version reported by /api/app. Release builds set it from the git tag:
 // -ldflags "-X pliego/internal/server.Version=1.2.3" (build/windows/build.ps1, .github/workflows/release.yml).
-var Version = "0.1.0"
+var Version = "0.2.0"
 
 // Config configures the HTTP handler.
 type Config struct {
